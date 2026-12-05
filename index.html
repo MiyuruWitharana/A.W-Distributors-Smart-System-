@@ -106,6 +106,10 @@
           <span>Returns Deducted:</span>
           <span id="done-return" class="font-semibold mono"></span>
         </div>
+        <div class="flex justify-between text-amber-600">
+          <span>Total Discounts (Item + Bill):</span>
+          <span id="done-discount" class="font-semibold mono"></span>
+        </div>
         <div class="flex justify-between border-t border-slate-200 pt-1.5 text-base font-extrabold text-emerald-700">
           <span>Net Bill Amount:</span>
           <span id="done-net" class="mono"></span>
@@ -122,7 +126,7 @@
   <div id="workspace-grid" class="flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden pb-16 md:pb-0">
 
     <!-- LEFT PANEL: ITEM SELECTOR -->
-    <div id="left-items-panel" class="w-full md:w-[58%] flex flex-col bg-slate-100/80 border-b md:border-b-0 md:border-r border-slate-300 md:h-full">
+    <div id="left-items-panel" class="w-full md:w-[56%] flex flex-col bg-slate-100/80 border-b md:border-b-0 md:border-r border-slate-300 md:h-full">
       
       <!-- Search Bar & View Switcher -->
       <div class="p-3 sm:p-3.5 bg-white border-b border-slate-200 flex items-center gap-2.5 sm:gap-3 shadow-2xs">
@@ -154,8 +158,8 @@
       </div>
     </div>
 
-    <!-- RIGHT PANEL: CURRENT BILL ENTRY (SOLD & RETURN) -->
-    <div id="right-bill-panel" class="w-full md:w-[42%] flex flex-col bg-white md:h-full shadow-xl">
+    <!-- RIGHT PANEL: CURRENT BILL ENTRY (SOLD, RETURN, ITEM DISC & BILL DISC) -->
+    <div id="right-bill-panel" class="w-full md:w-[44%] flex flex-col bg-white md:h-full shadow-xl">
       
       <!-- Bill Header Inputs -->
       <div class="p-3 sm:p-3.5 bg-cyan-50/70 border-b border-cyan-200 grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -175,37 +179,65 @@
 
       <!-- Table Column Headers for Current Bill -->
       <div class="px-3 py-2 bg-slate-800 text-white text-[11px] font-bold grid grid-cols-12 items-center">
-        <div class="col-span-5">ITEM NAME</div>
-        <div class="col-span-2 text-center text-emerald-400">SOLD QTY</div>
-        <div class="col-span-2 text-center text-rose-400">RETURN QTY</div>
+        <div class="col-span-5">ITEM & ITEM DISC</div>
+        <div class="col-span-2 text-center text-emerald-400">SOLD</div>
+        <div class="col-span-2 text-center text-rose-400">RETURN</div>
         <div class="col-span-3 text-right pr-2">NET (Rs.)</div>
       </div>
 
       <!-- Bill Items List -->
-      <div id="cart-items-container" class="flex-1 md:overflow-y-auto divide-y divide-slate-100 p-2 min-h-[180px]">
+      <div id="cart-items-container" class="flex-1 md:overflow-y-auto divide-y divide-slate-200 p-2 min-h-[160px]">
         <div class="h-full flex flex-col items-center justify-center text-slate-400 py-8">
           <i class="fa-solid fa-file-circle-plus text-4xl mb-2 text-slate-300"></i>
           <p class="text-sm font-semibold">බිල්පතේ ඇති භාණ්ඩ තෝරන්න</p>
-          <p class="text-xs">Select items to enter Sold & Return quantities</p>
+          <p class="text-xs">Select items to enter Sold, Return & Item Discount</p>
         </div>
       </div>
 
-      <!-- Bill Summary Footer -->
-      <div class="p-3.5 sm:p-4 bg-slate-50 border-t border-slate-300 space-y-2.5">
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <div class="bg-white p-2 rounded-lg border border-slate-200 flex justify-between">
-            <span class="text-slate-500 font-semibold">Gross Sold:</span>
+      <!-- Bill Summary Footer (WITH ITEM DISC + BILL DISC) -->
+      <div class="p-3 sm:p-3.5 bg-slate-50 border-t border-slate-300 space-y-2">
+        <!-- Gross Sold, Return & Item Discounts Row -->
+        <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+          <div class="bg-white p-1.5 rounded-lg border border-slate-200">
+            <span class="text-slate-500 font-semibold block">Gross Sold</span>
             <span id="gross-sold-val" class="font-bold text-slate-800 mono">Rs. 0.00</span>
           </div>
-          <div class="bg-rose-50 p-2 rounded-lg border border-rose-200 flex justify-between">
-            <span class="text-rose-600 font-semibold">Return (-):</span>
+          <div class="bg-rose-50 p-1.5 rounded-lg border border-rose-200">
+            <span class="text-rose-600 font-semibold block">Return (-)</span>
             <span id="return-val" class="font-bold text-rose-700 mono">Rs. 0.00</span>
+          </div>
+          <div class="bg-amber-50 p-1.5 rounded-lg border border-amber-200">
+            <span class="text-amber-700 font-semibold block">Item Disc (-)</span>
+            <span id="item-disc-total-val" class="font-bold text-amber-800 mono">Rs. 0.00</span>
           </div>
         </div>
 
-        <div class="flex justify-between items-center pt-1">
+        <!-- Whole Bill Discount Input Row -->
+        <div class="bg-amber-100/60 p-2 rounded-lg border border-amber-300 flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-tag text-amber-700"></i>
+            <span class="font-bold text-amber-900">Bill Discount:</span>
+            <select id="discount-type" onchange="updateBillTotals()" class="bg-white border border-amber-300 rounded px-1.5 py-0.5 text-[11px] font-extrabold text-slate-700 focus:outline-none">
+              <option value="RS">Rs.</option>
+              <option value="PCT">%</option>
+            </select>
+            <input 
+              type="number" 
+              id="discount-input" 
+              min="0" 
+              step="0.01" 
+              placeholder="0" 
+              oninput="updateBillTotals()" 
+              class="w-20 px-2 py-0.5 bg-white border border-amber-300 rounded font-bold mono text-right text-slate-900 focus:outline-none focus:border-amber-500"
+            />
+          </div>
+          <span id="discount-val" class="font-bold text-amber-800 mono">- Rs. 0.00</span>
+        </div>
+
+        <!-- Net Payable & Payment Type -->
+        <div class="flex justify-between items-center pt-0.5">
           <div>
-            <span class="text-xs font-bold text-slate-500 uppercase block">Net Bill Payable</span>
+            <span class="text-[11px] font-bold text-slate-500 uppercase block">Net Bill Payable</span>
             <select id="payment-type" class="mt-0.5 text-xs font-bold bg-white border border-slate-300 rounded px-2 py-1">
               <option value="CASH">CASH BILL</option>
               <option value="CREDIT">CREDIT BILL</option>
@@ -214,11 +246,12 @@
           <span id="net-total" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mono">Rs. 0.00</span>
         </div>
 
-        <div class="flex gap-2 pt-1">
-          <button onclick="clearCurrentBill()" class="px-3.5 py-2.5 sm:py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-xs sm:text-sm transition">
+        <!-- Action Buttons -->
+        <div class="flex gap-2 pt-0.5">
+          <button onclick="clearCurrentBill()" class="px-3.5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-xs sm:text-sm transition">
             Clear
           </button>
-          <button onclick="finishCurrentBill()" class="flex-1 py-2.5 sm:py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold rounded-xl shadow-lg flex items-center justify-center gap-2 text-xs sm:text-sm transition">
+          <button onclick="finishCurrentBill()" class="flex-1 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold rounded-xl shadow-lg flex items-center justify-center gap-2 text-xs sm:text-sm transition">
             <i class="fa-solid fa-check-double"></i>
             <span>බිල ඇතුළත් කර අවසන්</span>
           </button>
@@ -227,7 +260,7 @@
     </div>
   </div>
 
-  <!-- MOBILE QUICK BOTTOM BAR (Auto-shown on Mobile screens) -->
+  <!-- MOBILE QUICK BOTTOM BAR -->
   <nav id="mobile-bottom-nav" class="fixed bottom-0 left-0 right-0 flex md:hidden bg-slate-900 text-white border-t border-slate-800 px-2 py-1.5 justify-around items-center z-30 shadow-2xl">
     <button onclick="scrollToSection('left-items-panel')" class="flex flex-col items-center gap-0.5 text-[10px] font-bold text-cyan-400 py-1 px-2">
       <i class="fa-solid fa-boxes-stacked text-sm"></i>
@@ -247,9 +280,7 @@
     </button>
   </nav>
 
-  <!-- ========================================================= -->
-  <!-- MODAL 0: NEW LOAD MODAL (ADD NEW LOAD QTY TO STOCK) -->
-  <!-- ========================================================= -->
+  <!-- MODAL 0: NEW LOAD MODAL -->
   <div id="new-load-modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-3 sm:p-4 backdrop-blur-xs">
     <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
       <div class="px-5 py-4 bg-slate-900 text-white flex justify-between items-center">
@@ -297,9 +328,7 @@
     </div>
   </div>
 
-  <!-- ========================================================= -->
   <!-- MODAL 1: AGENCY DECISION-MAKING ANALYTICS DASHBOARD -->
-  <!-- ========================================================= -->
   <div id="analytics-modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-3 sm:p-4 backdrop-blur-xs">
     <div class="bg-white rounded-2xl max-w-5xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
       <div class="px-5 py-4 bg-slate-900 text-white flex justify-between items-center">
@@ -311,7 +340,7 @@
             <h2 class="font-bold text-sm sm:text-lg flex items-center gap-2">
               <span>A.W Distributors Smart System • Decision Report</span>
             </h2>
-            <p class="text-[11px] sm:text-xs text-slate-400">NEW ANURA STORES (pvt)Ltd. • Sales, Profit, Returns & Load History</p>
+            <p class="text-[11px] sm:text-xs text-slate-400">NEW ANURA STORES (pvt)Ltd. • Sales, Profit, Returns & Discounts</p>
           </div>
         </div>
         <button onclick="closeAnalyticsModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -319,26 +348,30 @@
 
       <div class="p-4 sm:p-6 overflow-y-auto space-y-5 bg-slate-50">
         <!-- Top KPI Cards -->
-        <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5 sm:gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
           <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
             <p class="text-[10px] font-bold text-slate-400 uppercase">Total Bills</p>
-            <p id="kpi-bills" class="text-lg sm:text-xl font-extrabold text-slate-900 mono mt-1">0</p>
+            <p id="kpi-bills" class="text-base sm:text-lg font-extrabold text-slate-900 mono mt-1">0</p>
           </div>
           <div class="bg-white p-3 rounded-xl border border-emerald-200 shadow-xs">
             <p class="text-[10px] font-bold text-emerald-600 uppercase">Net Sales</p>
-            <p id="kpi-net-sales" class="text-lg sm:text-xl font-extrabold text-emerald-700 mono mt-1">Rs. 0.00</p>
+            <p id="kpi-net-sales" class="text-base sm:text-lg font-extrabold text-emerald-700 mono mt-1">Rs. 0.00</p>
           </div>
           <div class="bg-white p-3 rounded-xl border border-cyan-200 shadow-xs">
             <p class="text-[10px] font-bold text-cyan-700 uppercase">Net Profit</p>
-            <p id="kpi-net-profit" class="text-lg sm:text-xl font-extrabold text-cyan-700 mono mt-1">Rs. 0.00</p>
+            <p id="kpi-net-profit" class="text-base sm:text-lg font-extrabold text-cyan-700 mono mt-1">Rs. 0.00</p>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-amber-200 shadow-xs">
+            <p class="text-[10px] font-bold text-amber-600 uppercase">Total Discounts</p>
+            <p id="kpi-discounts" class="text-base sm:text-lg font-extrabold text-amber-700 mono mt-1">Rs. 0.00</p>
           </div>
           <div class="bg-white p-3 rounded-xl border border-rose-200 shadow-xs">
             <p class="text-[10px] font-bold text-rose-600 uppercase">Returns Loss</p>
-            <p id="kpi-returns" class="text-lg sm:text-xl font-extrabold text-rose-700 mono mt-1">Rs. 0.00</p>
+            <p id="kpi-returns" class="text-base sm:text-lg font-extrabold text-rose-700 mono mt-1">Rs. 0.00</p>
           </div>
-          <div class="bg-white p-3 rounded-xl border border-amber-200 shadow-xs col-span-2 md:col-span-1">
-            <p class="text-[10px] font-bold text-amber-600 uppercase">Return Rate (%)</p>
-            <p id="kpi-return-rate" class="text-lg sm:text-xl font-extrabold text-amber-700 mono mt-1">0.0%</p>
+          <div class="bg-white p-3 rounded-xl border border-purple-200 shadow-xs">
+            <p class="text-[10px] font-bold text-purple-600 uppercase">Return Rate</p>
+            <p id="kpi-return-rate" class="text-base sm:text-lg font-extrabold text-purple-700 mono mt-1">0.0%</p>
           </div>
         </div>
 
@@ -375,7 +408,7 @@
         <!-- Complete Item-Wise Movement Table -->
         <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
           <div class="px-4 py-3 bg-slate-800 text-white font-bold text-xs uppercase flex justify-between items-center">
-            <span>Item-Wise Sold vs Return Breakdown</span>
+            <span>Item-Wise Sold vs Return & Discount Breakdown</span>
             <span class="text-cyan-400">Stock & Profit Guide</span>
           </div>
           <div class="overflow-x-auto max-h-64">
@@ -385,10 +418,11 @@
                   <th class="p-2.5">Code</th>
                   <th class="p-2.5">Item Name</th>
                   <th class="p-2.5 text-right">Cost / Sell</th>
-                  <th class="p-2.5 text-center text-emerald-700">Total Sold</th>
-                  <th class="p-2.5 text-center text-rose-700">Total Return</th>
+                  <th class="p-2.5 text-center text-emerald-700">Sold</th>
+                  <th class="p-2.5 text-center text-rose-700">Return</th>
+                  <th class="p-2.5 text-right text-amber-700">Item Disc</th>
                   <th class="p-2.5 text-right">Net Profit</th>
-                  <th class="p-2.5 text-center">Current Stock</th>
+                  <th class="p-2.5 text-center">Stock</th>
                 </tr>
               </thead>
               <tbody id="item-analytics-body" class="divide-y divide-slate-200"></tbody>
@@ -399,9 +433,7 @@
     </div>
   </div>
 
-  <!-- ========================================================= -->
   <!-- MODAL 2: SIMPLE ADD / EDIT ITEM MODAL -->
-  <!-- ========================================================= -->
   <div id="item-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-xs">
     <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
       <div class="px-5 py-3 bg-slate-900 text-white flex justify-between items-center">
@@ -456,9 +488,7 @@
     </div>
   </div>
 
-  <!-- ========================================================= -->
   <!-- JAVASCRIPT LOGIC -->
-  <!-- ========================================================= -->
   <script>
     const DEFAULT_LOGO = "Add a subheading.png";
 
@@ -511,9 +541,6 @@
 
     document.getElementById('bill-number').value = `BILL-${autoBillSeq}`;
 
-    // =========================================================
-    // AUTOMATIC MOBILE / DESKTOP VERSION SWITCHER
-    // =========================================================
     function applyAutoVersion() {
       const isMobile = window.innerWidth < 768;
       currentDeviceType = isMobile ? 'mobile' : 'desktop';
@@ -528,9 +555,6 @@
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    // =========================================================
-    // NEW LOAD LOGIC: ADDS NEW LOAD QTY TO EXISTING STOCK
-    // =========================================================
     function openNewLoadModal() {
       pendingLoadQtys = {};
       document.getElementById('load-ref-input').value = `LOAD-${String(++loadCounter).padStart(2, '0')}`;
@@ -796,7 +820,9 @@
           costPrice: product.costPrice,
           price: product.price,
           soldQty: 1,
-          returnQty: 0
+          returnQty: 0,
+          discType: 'RS',
+          discVal: 0
         });
       }
       renderCurrentBill();
@@ -806,8 +832,15 @@
     function updateBillItem(id, field, val) {
       const item = currentBillItems.find(i => i.id === id);
       if (!item) return;
-      const num = Math.max(0, parseInt(val) || 0);
-      item[field] = num;
+
+      if (field === 'discType') {
+        item.discType = val;
+      } else if (field === 'discVal') {
+        item.discVal = Math.max(0, parseFloat(val) || 0);
+      } else {
+        const num = Math.max(0, parseInt(val) || 0);
+        item[field] = num;
+      }
 
       if (item.soldQty === 0 && item.returnQty === 0) {
         removeBillItem(id);
@@ -815,6 +848,16 @@
       }
       renderCurrentBill();
       renderProducts();
+    }
+
+    function getItemDiscountAmount(item) {
+      const itemGross = item.soldQty * item.price;
+      const raw = Math.max(0, parseFloat(item.discVal) || 0);
+      if (item.discType === 'PCT') {
+        const pct = Math.min(100, raw);
+        return itemGross * (pct / 100);
+      }
+      return raw;
     }
 
     function removeBillItem(id) {
@@ -825,6 +868,7 @@
 
     function clearCurrentBill() {
       currentBillItems = [];
+      document.getElementById('discount-input').value = '';
       renderCurrentBill();
       renderProducts();
     }
@@ -837,7 +881,7 @@
           <div class="h-full flex flex-col items-center justify-center text-slate-400 py-8">
             <i class="fa-solid fa-file-circle-plus text-4xl mb-2 text-slate-300"></i>
             <p class="text-sm font-semibold">බිල්පතේ ඇති භාණ්ඩ තෝරන්න</p>
-            <p class="text-xs">Select items to enter Sold & Return quantities</p>
+            <p class="text-xs">Select items to enter Sold, Return & Item Discount</p>
           </div>
         `;
         updateBillTotals();
@@ -846,25 +890,50 @@
 
       let html = '';
       currentBillItems.forEach(item => {
-        const netItemAmount = (item.soldQty - item.returnQty) * item.price;
+        const itemDiscAmt = getItemDiscountAmount(item);
+        const netItemAmount = ((item.soldQty - item.returnQty) * item.price) - itemDiscAmt;
+
         html += `
-          <div class="py-2.5 px-2 bg-white hover:bg-slate-50 rounded-lg grid grid-cols-12 items-center gap-1">
-            <div class="col-span-5 pr-1">
-              <p class="text-xs font-bold text-slate-800 leading-tight">${item.name}</p>
-              <p class="text-[10px] text-slate-500 mono">${item.code} • Rs.${item.price.toFixed(2)}</p>
+          <div class="py-2 px-2 bg-white hover:bg-slate-50 rounded-lg space-y-1.5">
+            <div class="grid grid-cols-12 items-center gap-1">
+              <div class="col-span-5 pr-1">
+                <p class="text-xs font-bold text-slate-800 leading-tight">${item.name}</p>
+                <p class="text-[10px] text-slate-500 mono">${item.code} • Rs.${item.price.toFixed(2)}</p>
+              </div>
+
+              <div class="col-span-2 text-center">
+                <input type="number" min="0" value="${item.soldQty}" onchange="updateBillItem(${item.id}, 'soldQty', this.value)" class="w-12 text-center border border-emerald-300 bg-emerald-50/60 rounded py-1 text-xs font-bold text-emerald-800 mono" />
+              </div>
+
+              <div class="col-span-2 text-center">
+                <input type="number" min="0" value="${item.returnQty}" onchange="updateBillItem(${item.id}, 'returnQty', this.value)" class="w-12 text-center border border-rose-300 bg-rose-50/60 rounded py-1 text-xs font-bold text-rose-700 mono" />
+              </div>
+
+              <div class="col-span-3 text-right pr-1">
+                <p class="text-xs font-extrabold ${netItemAmount < 0 ? 'text-rose-600' : 'text-slate-900'} mono">${netItemAmount.toFixed(2)}</p>
+                <button onclick="removeBillItem(${item.id})" class="text-[10px] text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
+              </div>
             </div>
 
-            <div class="col-span-2 text-center">
-              <input type="number" min="0" value="${item.soldQty}" onchange="updateBillItem(${item.id}, 'soldQty', this.value)" class="w-12 text-center border border-emerald-300 bg-emerald-50/60 rounded py-1 text-xs font-bold text-emerald-800 mono" />
-            </div>
-
-            <div class="col-span-2 text-center">
-              <input type="number" min="0" value="${item.returnQty}" onchange="updateBillItem(${item.id}, 'returnQty', this.value)" class="w-12 text-center border border-rose-300 bg-rose-50/60 rounded py-1 text-xs font-bold text-rose-700 mono" />
-            </div>
-
-            <div class="col-span-3 text-right pr-1">
-              <p class="text-xs font-extrabold ${netItemAmount < 0 ? 'text-rose-600' : 'text-slate-900'} mono">${netItemAmount.toFixed(2)}</p>
-              <button onclick="removeBillItem(${item.id})" class="text-[10px] text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
+            <!-- Item-Level Discount Mini Row -->
+            <div class="flex items-center justify-between bg-amber-50/60 border border-amber-200/80 rounded-md px-2 py-1 text-[10px]">
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-amber-800"><i class="fa-solid fa-percent text-[9px] mr-0.5"></i>Item Disc:</span>
+                <select onchange="updateBillItem(${item.id}, 'discType', this.value)" class="bg-white border border-amber-300 rounded px-1 py-0.5 font-bold text-slate-700">
+                  <option value="RS" ${item.discType === 'RS' ? 'selected' : ''}>Rs.</option>
+                  <option value="PCT" ${item.discType === 'PCT' ? 'selected' : ''}>%</option>
+                </select>
+                <input 
+                  type="number" 
+                  min="0" 
+                  step="0.01" 
+                  value="${item.discVal || ''}" 
+                  placeholder="0" 
+                  onchange="updateBillItem(${item.id}, 'discVal', this.value)" 
+                  class="w-16 px-1.5 py-0.5 bg-white border border-amber-300 rounded font-bold mono text-right text-slate-900"
+                />
+              </div>
+              <span class="font-bold text-amber-800 mono">- Rs. ${itemDiscAmt.toFixed(2)}</span>
             </div>
           </div>
         `;
@@ -874,19 +943,41 @@
       updateBillTotals();
     }
 
-    function updateBillTotals() {
+    function calculateBillNumbers() {
       let grossSold = 0;
       let totalReturn = 0;
+      let itemDiscTotal = 0;
 
       currentBillItems.forEach(i => {
         grossSold += i.soldQty * i.price;
         totalReturn += i.returnQty * i.price;
+        itemDiscTotal += getItemDiscountAmount(i);
       });
 
-      const netBill = grossSold - totalReturn;
+      const subTotalAfterItemDisc = grossSold - totalReturn - itemDiscTotal;
+      const discountType = document.getElementById('discount-type').value;
+      const rawDiscount = Math.max(0, parseFloat(document.getElementById('discount-input').value) || 0);
+
+      let billDiscountAmount = 0;
+      if (discountType === 'PCT') {
+        const cappedPct = Math.min(100, rawDiscount);
+        billDiscountAmount = Math.max(0, subTotalAfterItemDisc) * (cappedPct / 100);
+      } else {
+        billDiscountAmount = rawDiscount;
+      }
+
+      const totalDiscount = itemDiscTotal + billDiscountAmount;
+      const netBill = subTotalAfterItemDisc - billDiscountAmount;
+      return { grossSold, totalReturn, itemDiscTotal, billDiscountAmount, totalDiscount, netBill };
+    }
+
+    function updateBillTotals() {
+      const { grossSold, totalReturn, itemDiscTotal, billDiscountAmount, netBill } = calculateBillNumbers();
 
       document.getElementById('gross-sold-val').textContent = `Rs. ${grossSold.toFixed(2)}`;
       document.getElementById('return-val').textContent = `Rs. ${totalReturn.toFixed(2)}`;
+      document.getElementById('item-disc-total-val').textContent = `Rs. ${itemDiscTotal.toFixed(2)}`;
+      document.getElementById('discount-val').textContent = `- Rs. ${billDiscountAmount.toFixed(2)}`;
       document.getElementById('net-total').textContent = `Rs. ${netBill.toFixed(2)}`;
     }
 
@@ -901,20 +992,18 @@
       const routeName = document.getElementById('route-name').value.trim() || "Main Route";
       const payType = document.getElementById('payment-type').value;
 
-      let grossSold = 0;
-      let totalReturn = 0;
+      const { grossSold, totalReturn, itemDiscTotal, billDiscountAmount, totalDiscount, netBill } = calculateBillNumbers();
 
-      currentBillItems.forEach(item => {
-        grossSold += item.soldQty * item.price;
-        totalReturn += item.returnQty * item.price;
-
+      const itemsSnapshot = currentBillItems.map(item => {
         const prod = products.find(p => p.id === item.id);
         if (prod) {
           prod.stock = Math.max(0, prod.stock - item.soldQty);
         }
+        return {
+          ...item,
+          itemDiscAmt: getItemDiscountAmount(item)
+        };
       });
-
-      const netBill = grossSold - totalReturn;
 
       enteredBills.push({
         billNo,
@@ -923,8 +1012,11 @@
         payType,
         grossSold,
         totalReturn,
+        itemDiscTotal,
+        billDiscountAmount,
+        discountAmount: totalDiscount,
         netBill,
-        items: JSON.parse(JSON.stringify(currentBillItems))
+        items: itemsSnapshot
       });
 
       document.getElementById('header-bill-count').textContent = enteredBills.length;
@@ -932,6 +1024,7 @@
       document.getElementById('done-shop').textContent = `${shopName} (${routeName})`;
       document.getElementById('done-gross').textContent = `Rs. ${grossSold.toFixed(2)}`;
       document.getElementById('done-return').textContent = `- Rs. ${totalReturn.toFixed(2)}`;
+      document.getElementById('done-discount').textContent = `- Rs. ${totalDiscount.toFixed(2)} (Item: ${itemDiscTotal.toFixed(2)} + Bill: ${billDiscountAmount.toFixed(2)})`;
       document.getElementById('done-net').textContent = `Rs. ${netBill.toFixed(2)}`;
 
       document.getElementById('bill-done-modal').classList.remove('hidden');
@@ -952,8 +1045,10 @@
     function openAnalyticsModal() {
       let totalGross = 0;
       let totalReturns = 0;
+      let totalDiscounts = 0;
+      let totalBillLevelDiscounts = 0;
       let totalNet = 0;
-      let totalNetProfit = 0;
+      let totalItemNetProfit = 0;
 
       let itemStats = {};
       products.forEach(p => {
@@ -965,6 +1060,7 @@
           stock: p.stock,
           soldQty: 0,
           returnQty: 0,
+          itemDiscTotal: 0,
           netProfit: 0
         };
       });
@@ -972,25 +1068,32 @@
       enteredBills.forEach(b => {
         totalGross += b.grossSold;
         totalReturns += b.totalReturn;
+        totalDiscounts += (b.discountAmount || 0);
+        totalBillLevelDiscounts += (b.billDiscountAmount || 0);
         totalNet += b.netBill;
 
         b.items.forEach(i => {
           if (itemStats[i.id]) {
             const st = itemStats[i.id];
+            const iDisc = i.itemDiscAmt || 0;
             st.soldQty += i.soldQty;
             st.returnQty += i.returnQty;
+            st.itemDiscTotal += iDisc;
             const netQty = i.soldQty - i.returnQty;
-            st.netProfit += netQty * (i.price - i.costPrice);
-            totalNetProfit += netQty * (i.price - i.costPrice);
+            const profitAfterItemDisc = (netQty * (i.price - i.costPrice)) - iDisc;
+            st.netProfit += profitAfterItemDisc;
+            totalItemNetProfit += profitAfterItemDisc;
           }
         });
       });
 
+      const trueNetProfit = totalItemNetProfit - totalBillLevelDiscounts;
       const returnRate = totalGross > 0 ? ((totalReturns / totalGross) * 100).toFixed(1) : "0.0";
 
       document.getElementById('kpi-bills').textContent = enteredBills.length;
       document.getElementById('kpi-net-sales').textContent = `Rs. ${totalNet.toFixed(2)}`;
-      document.getElementById('kpi-net-profit').textContent = `Rs. ${totalNetProfit.toFixed(2)}`;
+      document.getElementById('kpi-net-profit').textContent = `Rs. ${trueNetProfit.toFixed(2)}`;
+      document.getElementById('kpi-discounts').textContent = `Rs. ${totalDiscounts.toFixed(2)}`;
       document.getElementById('kpi-returns').textContent = `Rs. ${totalReturns.toFixed(2)}`;
       document.getElementById('kpi-return-rate').textContent = `${returnRate}%`;
 
@@ -1039,6 +1142,7 @@
           </td>
           <td class="p-2.5 text-center mono font-bold text-emerald-700">${i.soldQty}</td>
           <td class="p-2.5 text-center mono font-bold text-rose-600">${i.returnQty}</td>
+          <td class="p-2.5 text-right mono font-bold text-amber-700">Rs. ${i.itemDiscTotal.toFixed(2)}</td>
           <td class="p-2.5 text-right mono font-bold ${i.netProfit >= 0 ? 'text-cyan-800' : 'text-rose-600'}">Rs. ${i.netProfit.toFixed(2)}</td>
           <td class="p-2.5 text-center mono font-bold">${i.stock}</td>
         </tr>

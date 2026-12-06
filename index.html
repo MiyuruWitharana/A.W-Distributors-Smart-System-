@@ -77,6 +77,20 @@
         max-width: 100%;
         padding: 16px;
       }
+      body:not(.printing-receipt):not(.printing-report) * {
+        visibility: hidden;
+      }
+      body:not(.printing-receipt):not(.printing-report) #pos-receipt-content,
+      body:not(.printing-receipt):not(.printing-report) #pos-receipt-content * {
+        visibility: visible;
+      }
+      body:not(.printing-receipt):not(.printing-report) #pos-receipt-content {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        max-width: 100%;
+      }
     }
   </style>
 </head>
@@ -170,7 +184,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">තනතුර (Position / Role) *</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Position / Role *</label>
             <input type="text" id="reg-role" required placeholder="e.g. Sales Rep / Manager" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-medium" />
           </div>
           <div>
@@ -224,7 +238,7 @@
       <button onclick="openSheetModal()" class="bg-slate-800 hover:bg-slate-700 border border-emerald-500/60 text-emerald-300 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
         <i class="fa-solid fa-file-excel"></i>
         <span>Sheet</span>
-        <span id="sheet-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="sheet-status-dot" class="w-2 h-2 rounded-full bg-rose-500"></span>
       </button>
 
       <!-- Reports & Print Button -->
@@ -275,21 +289,16 @@
   <div id="reports-modal" class="fixed inset-0 bg-black/75 hidden items-center justify-center z-50 p-3 sm:p-4 backdrop-blur-xs">
     <div class="bg-white rounded-2xl max-w-5xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
       <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap justify-between items-center gap-2">
-        <div class="flex items-center gap-2.5">
-          <i class="fa-solid fa-file-invoice text-indigo-400 text-lg"></i>
-          <div>
-            <h3 class="font-bold text-sm sm:text-base">Reports & Print Center</h3>
-            <p class="text-[11px] text-slate-400">System & Google Sheet Data ඇසුරින් Reports බලා Print ගන්න</p>
-          </div>
+        <div>
+          <h2 class="font-bold text-sm sm:text-base"><i class="fa-solid fa-file-invoice text-indigo-400 mr-2"></i>Reports & Print</h2>
+          <p class="text-[11px] text-slate-400">System සහ Google Sheet data සමඟ Reports බලා Print ගන්න</p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="pullFromGoogleSheet(true)" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5">
-            <i class="fa-solid fa-cloud-arrow-down"></i>
-            <span>Sync from Sheet</span>
+            <i class="fa-solid fa-cloud-arrow-down"></i><span>Load Sheet Data</span>
           </button>
           <button type="button" onclick="printOfficialReport()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow">
-            <i class="fa-solid fa-print"></i>
-            <span>Print Report</span>
+            <i class="fa-solid fa-print"></i><span>Print Report</span>
           </button>
           <button onclick="closeReportsModal()" class="text-slate-400 hover:text-white ml-1"><i class="fa-solid fa-xmark text-xl"></i></button>
         </div>
@@ -301,7 +310,7 @@
           <select id="rep-type" onchange="renderReportsView()" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg font-bold">
             <option value="BILLS_SUMMARY">Bills Summary Report</option>
             <option value="ITEM_SALES">Item-Wise Sales & Profit</option>
-            <option value="SHOP_WISE">Shop & Route Collection</option>
+            <option value="SHOP_WISE">Shop-Wise Collection</option>
             <option value="STOCK_LOADS">Stock & Loads Report</option>
           </select>
         </div>
@@ -326,7 +335,7 @@
       <div id="printable-report-area" class="p-5 overflow-y-auto flex-1 bg-white space-y-4">
         <div class="flex flex-wrap items-center justify-between border-b-2 border-slate-900 pb-3 gap-2">
           <div>
-            <h4 class="text-base sm:text-lg font-extrabold text-slate-950 uppercase">NEW ANURA STORES (pvt)Ltd.</h4>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-950 uppercase">NEW ANURA STORES (pvt)Ltd.</h3>
             <p class="text-xs font-bold text-slate-700">A.W Distributors • Mawarala, Sri Lanka • Tel: +94 41 22 91 221</p>
           </div>
           <div class="text-right text-xs mono">
@@ -364,8 +373,9 @@
 
       <div class="p-5 space-y-4 text-sm overflow-y-auto">
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 space-y-1">
-          <p class="font-extrabold"><i class="fa-solid fa-circle-info mr-1"></i> Google Sheet Web App URL:</p>
-          <p>ඔයාගේ Web App URL එක දැනටමත් පහළින් ඇතුළත් කර ඇත. අවශ්‍ය නම් වෙනස් කර <b>Save Link</b> ඔබන්න.</p>
+          <p class="font-extrabold"><i class="fa-solid fa-circle-info mr-1"></i> Google Sheet එක සම්බන්ධ කරන ආකාරය:</p>
+          <p>1. Google Sheet එකේ <b>Extensions → Apps Script</b> වෙත ගොස් Web App URL එක සාදන්න.</p>
+          <p>2. එම URL එක පහළින් paste කර <b>Save Link</b> ඔබන්න.</p>
         </div>
 
         <div>
@@ -381,17 +391,17 @@
         <p id="sheet-sync-msg" class="text-xs font-bold text-slate-600 hidden"></p>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-          <button type="button" onclick="saveGoogleSheetConfig()" class="py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
+          <button type="button" onclick="saveGoogleSheetConfig()" class="py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
             <i class="fa-solid fa-floppy-disk"></i>
             <span>Save Link</span>
           </button>
 
           <button type="button" onclick="syncAllToGoogleSheet()" class="py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
             <i class="fa-solid fa-cloud-arrow-up"></i>
-            <span>Push to Sheet</span>
+            <span>Sync All Now</span>
           </button>
 
-          <button type="button" onclick="pullFromGoogleSheet(false)" class="py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
+          <button type="button" onclick="pullFromGoogleSheet(false)" class="py-2.5 bg-slate-800 hover:bg-slate-700 text-emerald-300 font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
             <i class="fa-solid fa-cloud-arrow-down"></i>
             <span>Load Sheet</span>
           </button>
@@ -644,24 +654,26 @@
       <!-- EDIT MODE BANNER -->
       <div id="editing-bill-banner" class="hidden px-3.5 py-2 bg-amber-500 text-slate-950 text-xs font-extrabold flex items-center justify-between shrink-0">
         <span><i class="fa-solid fa-pen-to-square mr-1.5"></i>Editing Saved Bill: <span id="editing-bill-label" class="mono underline"></span></span>
-        <button type="button" onclick="cancelEditBill()" class="px-2.5 py-0.5 rounded bg-slate-900 text-white text-[11px] font-bold hover:bg-slate-800">Cancel Edit</button>
+        <button type="button" onclick="cancelEditBill()" class="px-2.5 py-0.5 rounded bg-slate-900 text-white text-[11px] font-bold">Cancel Edit</button>
       </div>
 
+      <!-- BILL NUMBER, SHOP & ROUTE ENTRY HEADER -->
       <div class="p-3 bg-cyan-50/70 border-b border-cyan-200 grid grid-cols-1 sm:grid-cols-3 gap-2 shrink-0">
         <div>
           <label class="block text-[10px] font-bold text-slate-600 uppercase mb-0.5">Bill Number *</label>
-          <input type="text" id="bill-number" placeholder="e.g. AW-2026-001" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg font-bold mono focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-white" />
+          <input type="text" id="bill-number" placeholder="e.g. INV-001" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg font-bold mono focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-white" />
         </div>
         <div>
           <label class="block text-[10px] font-bold text-slate-600 uppercase mb-0.5">Shop / Customer Name</label>
           <input type="text" id="customer-name" placeholder="e.g. Perera Stores" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-white" />
         </div>
         <div>
-          <label class="block text-[10px] font-bold text-slate-600 uppercase mb-0.5">Route / Rep Name</label>
-          <input type="text" id="route-name" placeholder="e.g. Deniyaya Route" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-white" />
+          <label class="block text-[10px] font-bold text-slate-600 uppercase mb-0.5">Route / Area</label>
+          <input type="text" id="route-name" placeholder="e.g. Deniyaya" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-white" />
         </div>
       </div>
 
+      <!-- COLUMN HEADERS -->
       <div class="px-3.5 py-2 bg-slate-800 text-white text-[11px] font-bold grid grid-cols-12 items-center shrink-0">
         <div class="col-span-5">ITEM</div>
         <div class="col-span-2 text-center text-emerald-400">SOLD</div>
@@ -669,26 +681,28 @@
         <div class="col-span-3 text-right pr-2">NET (Rs.)</div>
       </div>
 
+      <!-- CART ITEMS LIST -->
       <div id="cart-items-container" class="flex-1 md:overflow-y-auto divide-y divide-slate-200 p-2 min-h-0"></div>
 
+      <!-- BILL SUMMARY & FINISH BUTTON -->
       <div class="p-3 bg-slate-50 border-t border-slate-300 space-y-2 shrink-0">
         <div class="grid grid-cols-3 gap-2 text-[11px]">
           <div class="bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
             <span class="text-slate-500 block">Gross Sold</span>
             <span id="gross-sold-val" class="font-bold text-slate-800 mono">Rs. 0.00</span>
           </div>
-          <div class="bg-rose-50/70 px-2.5 py-1.5 rounded-lg border border-rose-200">
+          <div class="bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200">
             <span class="text-rose-600 block">Return (-)</span>
             <span id="return-val" class="font-bold text-rose-700 mono">Rs. 0.00</span>
           </div>
-          <div class="bg-amber-50/70 px-2.5 py-1.5 rounded-lg border border-amber-200">
+          <div class="bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200">
             <span class="text-amber-700 block">Item Disc (-)</span>
             <span id="item-disc-total-val" class="font-bold text-amber-800 mono">Rs. 0.00</span>
           </div>
         </div>
 
         <div class="bg-amber-100/60 px-2.5 py-1.5 rounded-lg border border-amber-300 flex items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-1.5 flex-wrap">
+          <div class="flex items-center gap-1.5">
             <span class="font-bold text-amber-900">Bill Disc:</span>
             <select id="discount-type" onchange="updateBillTotals()" class="bg-white border border-amber-300 rounded px-1.5 py-0.5 text-[11px] font-bold">
               <option value="RS">Rs.</option>
@@ -699,24 +713,17 @@
           <span id="discount-val" class="font-bold text-amber-800 mono">- Rs. 0.00</span>
         </div>
 
-        <div class="flex justify-between items-center pt-0.5">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-extrabold uppercase text-slate-700">Pay Type:</span>
-            <select id="payment-type" class="text-xs font-bold bg-white border border-slate-300 rounded px-2 py-1">
-              <option value="CASH">CASH BILL</option>
-              <option value="CREDIT">CREDIT BILL</option>
-            </select>
-          </div>
-          <div class="text-right">
-            <span class="text-[10px] font-extrabold uppercase text-slate-500 block leading-none">Net Payable</span>
-            <span id="net-total" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mono leading-tight">Rs. 0.00</span>
-          </div>
+        <div class="flex justify-between items-center">
+          <select id="payment-type" class="text-xs font-bold bg-white border border-slate-300 rounded px-2 py-1">
+            <option value="CASH">CASH BILL</option>
+            <option value="CREDIT">CREDIT BILL</option>
+          </select>
+          <span id="net-total" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mono">Rs. 0.00</span>
         </div>
 
         <div class="flex gap-2">
-          <button onclick="clearCurrentBill()" class="px-3.5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-xs sm:text-sm flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-trash-can"></i>
-            <span>Clear</span>
+          <button onclick="clearCurrentBill()" class="px-3.5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-xs sm:text-sm transition">
+            Clear
           </button>
           <button id="finish-bill-btn" onclick="finishCurrentBill()" class="flex-1 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold rounded-xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 text-xs sm:text-sm transition">
             <i class="fa-solid fa-check-double"></i>
@@ -731,60 +738,57 @@
   <div id="new-load-modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-3 sm:p-4 backdrop-blur-xs">
     <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
       <div class="px-5 py-4 bg-slate-900 text-white flex justify-between items-center">
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2">
           <i class="fa-solid fa-truck-ramp-box text-amber-400 text-lg"></i>
           <div>
-            <h2 class="font-bold text-sm sm:text-base">New Load Entry (ස්ථාවර තොගයට එකතු කරන්න)</h2>
-            <p class="text-[11px] text-slate-400">අලුත් Load එකේ එන Items ප්‍රමාණ ඇතුළත් කර Stock වැඩි කරන්න</p>
+            <h2 class="font-bold text-sm sm:text-base">Enter New Load (Stock Refill)</h2>
+            <p class="text-[11px] text-slate-400">අලුත් Load එකේ ලැබුණු Quantities ඇතුළත් කර Stock එකට එකතු කරන්න</p>
           </div>
         </div>
         <button onclick="closeNewLoadModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
       </div>
 
-      <div class="p-3 bg-amber-50/80 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2">
+      <div class="p-3 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <label class="text-xs font-extrabold text-slate-700">Load Ref / No:</label>
-          <input type="text" id="load-ref-input" class="px-3 py-1.5 text-sm font-bold mono bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <label class="text-xs font-bold text-slate-700">Load Ref:</label>
+          <input type="text" id="load-ref-input" class="px-3 py-1 text-sm font-bold mono bg-white border border-amber-300 rounded-lg" />
         </div>
-        <input type="text" id="load-search-input" oninput="renderNewLoadRows()" placeholder="Filter item in load..." class="px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        <input type="text" id="load-search-input" oninput="renderNewLoadRows()" placeholder="Filter item..." class="px-3 py-1 text-xs bg-white border border-slate-300 rounded-lg" />
       </div>
 
       <div class="flex-1 overflow-y-auto p-3">
         <table class="w-full text-xs text-left">
           <thead class="bg-slate-100 text-slate-600 uppercase border-b">
             <tr>
-              <th class="p-2.5">Item</th>
-              <th class="p-2.5 text-center">Current Stock</th>
-              <th class="p-2.5 text-center text-amber-700">+ Load Qty</th>
-              <th class="p-2.5 text-center text-emerald-700">New Stock</th>
+              <th class="p-2">Item</th>
+              <th class="p-2 text-center">Current Stock</th>
+              <th class="p-2 text-center">+ Load Qty</th>
+              <th class="p-2 text-center">New Stock</th>
             </tr>
           </thead>
           <tbody id="new-load-rows" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
 
-      <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
-        <span id="new-load-summary" class="text-xs font-bold text-slate-600 mono">0 items selected • Total +0 qty</span>
+      <div class="p-3 bg-slate-50 border-t flex justify-between items-center">
+        <span id="new-load-summary" class="text-xs font-bold text-slate-600 mono">0 items selected (+0 units)</span>
         <div class="flex gap-2">
           <button onclick="closeNewLoadModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 font-bold text-slate-700 text-xs">Cancel</button>
-          <button onclick="applyNewLoadToStock()" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs flex items-center gap-1.5 shadow">
-            <i class="fa-solid fa-check"></i>
-            <span>Add Load to Stock</span>
-          </button>
+          <button onclick="applyNewLoadToStock()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs shadow">Add Load to Stock</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- DECISION ANALYTICS MODAL -->
+  <!-- ANALYTICS / DECISION INSIGHTS MODAL -->
   <div id="analytics-modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-3 sm:p-4 backdrop-blur-xs">
     <div class="bg-white rounded-2xl max-w-5xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
       <div class="px-5 py-4 bg-slate-900 text-white flex justify-between items-center">
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2">
           <i class="fa-solid fa-chart-pie text-cyan-400 text-lg"></i>
           <div>
-            <h2 class="font-bold text-sm sm:text-base">Management Decision Insights</h2>
-            <p class="text-[11px] text-slate-400">Net Sales, Net Profit, Discounts, Returns & Stock Health</p>
+            <h2 class="font-bold text-sm sm:text-base">Management Decision Insights & Profit Analytics</h2>
+            <p class="text-[11px] text-slate-400">Net Profit, Discounts, Returns, Stock & Load Performance</p>
           </div>
         </div>
         <button onclick="closeAnalyticsModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -792,52 +796,62 @@
 
       <div class="p-4 sm:p-6 overflow-y-auto space-y-5 bg-slate-50">
         <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
-          <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs">
+          <div class="bg-white p-3 rounded-xl border border-slate-200">
             <p class="text-[10px] font-bold text-slate-400 uppercase">Total Bills</p>
-            <p id="kpi-bills" class="text-lg font-extrabold text-slate-800 mono mt-0.5">0</p>
+            <p id="kpi-bills" class="text-base sm:text-lg font-extrabold text-slate-900 mono mt-0.5">0</p>
           </div>
-          <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs">
+          <div class="bg-white p-3 rounded-xl border border-slate-200">
             <p class="text-[10px] font-bold text-emerald-600 uppercase">Net Sales</p>
             <p id="kpi-net-sales" class="text-base sm:text-lg font-extrabold text-emerald-700 mono mt-0.5">Rs. 0.00</p>
           </div>
-          <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs">
+          <div class="bg-white p-3 rounded-xl border border-slate-200">
             <p class="text-[10px] font-bold text-cyan-700 uppercase">Net Profit</p>
             <p id="kpi-net-profit" class="text-base sm:text-lg font-extrabold text-cyan-700 mono mt-0.5">Rs. 0.00</p>
           </div>
-          <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs">
+          <div class="bg-white p-3 rounded-xl border border-slate-200">
             <p class="text-[10px] font-bold text-amber-600 uppercase">Discounts</p>
             <p id="kpi-discounts" class="text-base sm:text-lg font-extrabold text-amber-700 mono mt-0.5">Rs. 0.00</p>
           </div>
-          <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs">
+          <div class="bg-white p-3 rounded-xl border border-slate-200">
             <p class="text-[10px] font-bold text-rose-600 uppercase">Returns</p>
             <p id="kpi-returns" class="text-base sm:text-lg font-extrabold text-rose-700 mono mt-0.5">Rs. 0.00</p>
           </div>
-          <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs">
+          <div class="bg-white p-3 rounded-xl border border-slate-200">
             <p class="text-[10px] font-bold text-purple-600 uppercase">Return Rate</p>
-            <p id="kpi-return-rate" class="text-lg font-extrabold text-purple-700 mono mt-0.5">0.0%</p>
+            <p id="kpi-return-rate" class="text-base sm:text-lg font-extrabold text-purple-700 mono mt-0.5">0.0%</p>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
-            <h3 class="font-extrabold text-xs uppercase text-emerald-700 mb-2.5"><i class="fa-solid fa-arrow-trend-up mr-1"></i> Top Sold Items</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5">
+            <h3 class="font-bold text-xs uppercase text-emerald-700 mb-2.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-fire"></i> Top Selling Items
+            </h3>
             <div id="top-sold-list" class="divide-y divide-slate-100 text-xs"></div>
           </div>
-          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
-            <h3 class="font-extrabold text-xs uppercase text-rose-700 mb-2.5"><i class="fa-solid fa-rotate-left mr-1"></i> Highest Return Items</h3>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5">
+            <h3 class="font-bold text-xs uppercase text-rose-700 mb-2.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate-left"></i> Highest Return Items
+            </h3>
             <div id="top-return-list" class="divide-y divide-slate-100 text-xs"></div>
           </div>
-          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
-            <h3 class="font-extrabold text-xs uppercase text-amber-700 mb-2.5"><i class="fa-solid fa-boxes-stacked mr-1"></i> Recent Loads</h3>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5">
+            <h3 class="font-bold text-xs uppercase text-amber-700 mb-2.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-truck-ramp-box"></i> Load History
+            </h3>
             <div id="load-history-list" class="divide-y divide-slate-100 text-xs"></div>
           </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
-          <div class="px-4 py-2.5 bg-slate-100 border-b font-extrabold text-xs uppercase text-slate-700">Item Performance & Stock Table</div>
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-100 border-b font-bold text-xs text-slate-700 uppercase">
+            Item-wise Cost, Selling, Discount, Profit & Stock Breakdown
+          </div>
           <div class="overflow-x-auto max-h-64">
             <table class="w-full text-xs text-left">
-              <thead class="bg-slate-50 text-slate-500 uppercase border-b">
+              <thead class="bg-slate-50 text-slate-500 uppercase border-b sticky top-0">
                 <tr>
                   <th class="p-2.5">Code</th>
                   <th class="p-2.5">Item</th>
@@ -861,7 +875,7 @@
   <div id="item-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-xs">
     <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
       <div class="px-5 py-3.5 bg-slate-900 text-white flex justify-between items-center">
-        <span id="item-modal-title" class="font-bold text-sm"><i class="fa-solid fa-box-open text-cyan-400 mr-2"></i>Add New Distributor Item</span>
+        <span id="item-modal-title" class="font-bold text-sm"><i class="fa-solid fa-box-open text-cyan-400 mr-2"></i>Add New Item</span>
         <button onclick="closeItemModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <form onsubmit="saveItemForm(event)" class="p-5 space-y-3.5 text-sm">
@@ -869,144 +883,435 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Item Code *</label>
-            <input type="text" id="new-code" required placeholder="e.g. AW-08" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500 mono" />
+            <input type="text" id="new-code" required placeholder="e.g. ITM-09" class="w-full px-3 py-2 border border-slate-300 rounded-lg mono" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Opening Stock *</label>
-            <input type="number" id="new-stock" required min="0" placeholder="100" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500 mono" />
+            <input type="number" id="new-stock" required min="0" value="50" class="w-full px-3 py-2 border border-slate-300 rounded-lg mono" />
           </div>
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Item Name *</label>
-          <input type="text" id="new-name" required placeholder="e.g. Cream Crackers" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          <input type="text" id="new-name" required placeholder="e.g. Cream Cracker 200g" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-amber-700 mb-1">Cost Price (Rs.) *</label>
-            <input type="number" id="new-cost" oninput="updateProfitPreview()" required min="0" step="0.01" placeholder="0.00" class="w-full px-3 py-2 border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 mono" />
+            <input type="number" id="new-cost" oninput="updateProfitPreview()" required min="0" step="0.01" placeholder="0.00" class="w-full px-3 py-2 border border-amber-300 rounded-lg mono" />
           </div>
           <div>
             <label class="block text-xs font-bold text-emerald-700 mb-1">Selling Price (Rs.) *</label>
-            <input type="number" id="new-price" oninput="updateProfitPreview()" required min="0" step="0.01" placeholder="0.00" class="w-full px-3 py-2 border border-emerald-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 mono" />
+            <input type="number" id="new-price" oninput="updateProfitPreview()" required min="0" step="0.01" placeholder="0.00" class="w-full px-3 py-2 border border-emerald-300 rounded-lg mono" />
           </div>
         </div>
-        <div class="px-3 py-2 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-between text-xs">
-          <span class="font-bold text-slate-600">Unit Profit Preview:</span>
+        <div class="px-3 py-2 rounded-lg bg-slate-100 flex items-center justify-between text-xs">
+          <span class="font-bold text-slate-600">Profit Margin / Unit:</span>
           <span id="preview-profit-val" class="font-extrabold mono text-emerald-700">Rs. 0.00</span>
         </div>
         <div class="pt-2 flex justify-end gap-2">
           <button type="button" onclick="closeItemModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-slate-700 text-xs">Cancel</button>
-          <button type="submit" id="save-item-btn" class="px-5 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white font-bold shadow text-xs">Save Item</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs shadow">Save Item</button>
         </div>
       </form>
     </div>
   </div>
-
   <script>
+    const DEFAULT_LOGO = 'Add a subheading.png';
     const DEFAULT_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxrvVvaD_j0iqvC6iTN9zJ9d9LtxOQxERpmIJfglv28fB0d-diPam_v0UCU0Q120Si9/exec';
-    const DEFAULT_LOGO_SRC = 'Add a subheading.png';
-
-    const DEFAULT_PRODUCTS = [
-      { id: 1, code: 'AW-01', name: 'Marshmellows', costPrice: 165, price: 200, stock: 120, color: 'from-pink-500 to-rose-500', badge: 'bg-pink-100 text-pink-800', icon: 'fa-cloud' },
-      { id: 2, code: 'AW-02', name: 'Chacha', costPrice: 80, price: 100, stock: 200, color: 'from-amber-500 to-orange-500', badge: 'bg-amber-100 text-amber-800', icon: 'fa-cookie-bite' },
-      { id: 3, code: 'AW-03', name: 'Tipi', costPrice: 40, price: 50, stock: 250, color: 'from-yellow-500 to-amber-500', badge: 'bg-yellow-100 text-yellow-800', icon: 'fa-star' },
-      { id: 4, code: 'AW-04', name: 'Wafers', costPrice: 120, price: 150, stock: 140, color: 'from-orange-500 to-red-500', badge: 'bg-orange-100 text-orange-800', icon: 'fa-layer-group' },
-      { id: 5, code: 'AW-05', name: 'Jelly', costPrice: 95, price: 120, stock: 180, color: 'from-emerald-500 to-teal-600', badge: 'bg-emerald-100 text-emerald-800', icon: 'fa-cubes' },
-      { id: 6, code: 'AW-06', name: 'Toffee', costPrice: 12, price: 15, stock: 500, color: 'from-purple-500 to-indigo-600', badge: 'bg-purple-100 text-purple-800', icon: 'fa-candy-cane' },
-      { id: 7, code: 'AW-07', name: 'Pepermint', costPrice: 8, price: 10, stock: 600, color: 'from-cyan-500 to-blue-600', badge: 'bg-cyan-100 text-cyan-800', icon: 'fa-snowflake' }
-    ];
-
     const STORAGE_KEYS = {
-      PRODUCTS: 'aw_pos_products_v1',
-      BILLS: 'aw_pos_bills_v1',
-      LOADS: 'aw_pos_loads_v1',
-      USERS: 'aw_pos_users_v1',
-      SESSION: 'aw_pos_session_v1',
-      SHEET_URL: 'aw_pos_sheet_url_v1',
-      SHEET_VIEW: 'aw_pos_sheet_view_v1'
+      ITEMS: 'aw_pos_items_v3',
+      BILLS: 'aw_pos_bills_v3',
+      LOADS: 'aw_pos_loads_v3',
+      VIEW_MODE: 'aw_pos_view_mode_v3',
+      USERS: 'aw_pos_users_v3',
+      CURRENT_USER: 'aw_pos_current_user_v3',
+      SHEET_CFG: 'aw_pos_sheet_cfg_v3'
     };
 
-    function getStoredUsers() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.USERS);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch { return []; }
-    }
-    function saveStoredUsers(users) { localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users)); }
-    function getSessionUser() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.SESSION);
-        return raw ? JSON.parse(raw) : null;
-      } catch { return null; }
-    }
-    function setSessionUser(user) {
-      if (user) localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(user));
-      else localStorage.removeItem(STORAGE_KEYS.SESSION);
-    }
+    const INITIAL_ITEMS = [
+      { id: 1, code: 'ITM-01', name: 'Marshmellows', cost: 185, price: 220, stock: 60 },
+      { id: 2, code: 'ITM-02', name: 'Chacha', cost: 140, price: 170, stock: 75 },
+      { id: 3, code: 'ITM-03', name: 'Tipi Tip', cost: 78, price: 95, stock: 90 },
+      { id: 4, code: 'ITM-04', name: 'Wafers', cost: 120, price: 150, stock: 55 },
+      { id: 5, code: 'ITM-05', name: 'Jelly', cost: 95, price: 120, stock: 80 },
+      { id: 6, code: 'ITM-06', name: 'Toffee', cost: 240, price: 280, stock: 45 },
+      { id: 7, code: 'ITM-07', name: 'Pepermint', cost: 195, price: 230, stock: 65 },
+      { id: 8, code: 'ITM-08', name: 'Assorted Mix Pack', cost: 310, price: 360, stock: 40 }
+    ];
 
-    function getSheetUrl() {
-      const saved = localStorage.getItem(STORAGE_KEYS.SHEET_URL);
-      return saved ? saved.trim() : DEFAULT_SHEET_WEBAPP_URL;
-    }
-    function getSheetViewUrl() { return (localStorage.getItem(STORAGE_KEYS.SHEET_VIEW) || '').trim(); }
-
-    function refreshSheetStatusUI() {
-      const dot = document.getElementById('sheet-status-dot');
-      const urlInput = document.getElementById('google-sheet-url-input');
-      const viewInput = document.getElementById('google-sheet-view-input');
-      const wrap = document.getElementById('open-sheet-link-wrap');
-      const anchor = document.getElementById('open-sheet-anchor');
-      const url = getSheetUrl();
-      const viewUrl = getSheetViewUrl();
-      if (dot) {
-        dot.className = url
-          ? 'w-2 h-2 rounded-full bg-emerald-400'
-          : 'w-2 h-2 rounded-full bg-rose-500';
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
       }
-      if (urlInput) urlInput.value = url;
-      if (viewInput) viewInput.value = viewUrl;
-      if (wrap && anchor) {
-        if (viewUrl) { anchor.href = viewUrl; wrap.classList.remove('hidden'); }
-        else wrap.classList.add('hidden');
+    }
+
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        console.warn('Storage write warning:', e);
+      }
+    }
+
+    function getDefaultUsers() {
+      return [
+        {
+          fname: 'Admin',
+          lname: 'Manager',
+          role: 'System Administrator',
+          gmail: 'anurawitharana47@gmail.com',
+          username: 'admin',
+          password: String(1234),
+          pic: DEFAULT_LOGO
+        }
+      ];
+    }
+
+    let users = loadJSON(STORAGE_KEYS.USERS, null);
+    if (!Array.isArray(users) || users.length === 0) {
+      users = getDefaultUsers();
+      saveJSON(STORAGE_KEYS.USERS, users);
+    }
+
+    let currentUser = loadJSON(STORAGE_KEYS.CURRENT_USER, null);
+
+    let sheetConfig = loadJSON(STORAGE_KEYS.SHEET_CFG, null);
+    if (!sheetConfig || typeof sheetConfig !== 'object') {
+      sheetConfig = { webAppUrl: DEFAULT_SHEET_WEBAPP_URL, viewUrl: '' };
+      saveJSON(STORAGE_KEYS.SHEET_CFG, sheetConfig);
+    } else if (!sheetConfig.webAppUrl) {
+      sheetConfig.webAppUrl = DEFAULT_SHEET_WEBAPP_URL;
+      saveJSON(STORAGE_KEYS.SHEET_CFG, sheetConfig);
+    }
+
+    let items = loadJSON(STORAGE_KEYS.ITEMS, null);
+    if (!Array.isArray(items) || items.length === 0) {
+      items = INITIAL_ITEMS.map(x => ({ ...x }));
+      saveJSON(STORAGE_KEYS.ITEMS, items);
+    }
+
+    let completedBills = loadJSON(STORAGE_KEYS.BILLS, []);
+    if (!Array.isArray(completedBills)) completedBills = [];
+
+    let loadHistory = loadJSON(STORAGE_KEYS.LOADS, []);
+    if (!Array.isArray(loadHistory)) loadHistory = [];
+
+    let viewMode = localStorage.getItem(STORAGE_KEYS.VIEW_MODE) || 'card';
+    let cart = [];
+    let pendingLoadQty = {};
+    let regPicBase64 = '';
+    let editProfPicBase64 = '';
+    let editingBillId = null;
+
+    function formatMoney(num) {
+      const n = Number(num || 0);
+      return 'Rs. ' + n.toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getUserFullName(u) {
+      if (!u) return 'Guest';
+      return `${u.fname || ''} ${u.lname || ''}`.trim() || u.username || 'Staff';
+    }
+
+    function updateUserUI() {
+      const pillName = document.getElementById('header-user-fname');
+      const pillPic = document.getElementById('header-user-pic');
+      const loginOverlay = document.getElementById('login-overlay');
+
+      if (currentUser) {
+        if (pillName) pillName.textContent = currentUser.fname || currentUser.username || 'User';
+        if (pillPic) pillPic.src = currentUser.pic || DEFAULT_LOGO;
+        if (loginOverlay) loginOverlay.classList.add('hidden');
+      } else {
+        if (pillName) pillName.textContent = 'Log In';
+        if (pillPic) pillPic.src = DEFAULT_LOGO;
+        if (loginOverlay) loginOverlay.classList.remove('hidden');
+      }
+      updateSheetStatusIndicator();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const uVal = document.getElementById('login-username').value.trim();
+      const pVal = document.getElementById('login-password').value;
+      const errEl = document.getElementById('login-error');
+
+      const found = users.find(
+        u => String(u.username).toLowerCase() === uVal.toLowerCase() && String(u.password) === String(pVal)
+      );
+
+      if (!found) {
+        errEl.textContent = 'Username හෝ Password වැරදියි! (Default: admin / 1234)';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      currentUser = { ...found };
+      saveJSON(STORAGE_KEYS.CURRENT_USER, currentUser);
+      updateUserUI();
+      document.getElementById('login-username').value = '';
+      document.getElementById('login-password').value = '';
+      if (sheetConfig.webAppUrl) {
+        pullFromGoogleSheet(true);
+      }
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+      closeUserMenuModal();
+      updateUserUI();
+    }
+
+    function openRegisterModal() {
+      regPicBase64 = '';
+      document.getElementById('reg-pic-preview').src = DEFAULT_LOGO;
+      document.getElementById('reg-pic-file').value = '';
+      document.getElementById('reg-fname').value = '';
+      document.getElementById('reg-lname').value = '';
+      document.getElementById('reg-role').value = '';
+      document.getElementById('reg-gmail').value = '';
+      document.getElementById('reg-username').value = '';
+      document.getElementById('reg-password').value = '';
+      document.getElementById('reg-error').classList.add('hidden');
+      const modal = document.getElementById('register-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRegisterModal() {
+      const modal = document.getElementById('register-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleProfilePicChange(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        regPicBase64 = reader.result;
+        document.getElementById('reg-pic-preview').src = regPicBase64;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function createUserAccount(e) {
+      e.preventDefault();
+      const fname = document.getElementById('reg-fname').value.trim();
+      const lname = document.getElementById('reg-lname').value.trim();
+      const role = document.getElementById('reg-role').value.trim();
+      const gmail = document.getElementById('reg-gmail').value.trim();
+      const username = document.getElementById('reg-username').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const errEl = document.getElementById('reg-error');
+
+      if (users.some(u => String(u.username).toLowerCase() === username.toLowerCase())) {
+        errEl.textContent = 'මෙම Username එක දැනටමත් භාවිතයේ ඇත. වෙනත් Username එකක් යොදන්න.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      const newUser = {
+        fname,
+        lname,
+        role,
+        gmail,
+        username,
+        password,
+        pic: regPicBase64 || DEFAULT_LOGO
+      };
+
+      users.push(newUser);
+      saveJSON(STORAGE_KEYS.USERS, users);
+
+      currentUser = { ...newUser };
+      saveJSON(STORAGE_KEYS.CURRENT_USER, currentUser);
+
+      closeRegisterModal();
+      updateUserUI();
+    }
+
+    function handleUserPillClick() {
+      if (!currentUser) {
+        document.getElementById('login-overlay').classList.remove('hidden');
+        return;
+      }
+      openUserMenuModal();
+    }
+
+    function openUserMenuModal() {
+      if (!currentUser) return;
+      toggleProfileEditMode(false);
+      document.getElementById('menu-user-pic').src = currentUser.pic || DEFAULT_LOGO;
+      document.getElementById('menu-user-fullname').textContent = getUserFullName(currentUser);
+      document.getElementById('menu-user-role').textContent = currentUser.role || 'Staff Member';
+      document.getElementById('menu-user-gmail').textContent = currentUser.gmail || '';
+      document.getElementById('menu-user-username').textContent = '@' + (currentUser.username || '');
+
+      const modal = document.getElementById('user-menu-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeUserMenuModal() {
+      const modal = document.getElementById('user-menu-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleProfileEditMode(isEdit) {
+      const viewSec = document.getElementById('profile-view-section');
+      const editForm = document.getElementById('profile-edit-form');
+      if (isEdit && currentUser) {
+        viewSec.classList.add('hidden');
+        editForm.classList.remove('hidden');
+        editProfPicBase64 = currentUser.pic || DEFAULT_LOGO;
+        document.getElementById('edit-prof-pic-preview').src = editProfPicBase64;
+        document.getElementById('edit-prof-pic-file').value = '';
+        document.getElementById('edit-prof-fname').value = currentUser.fname || '';
+        document.getElementById('edit-prof-lname').value = currentUser.lname || '';
+        document.getElementById('edit-prof-role').value = currentUser.role || '';
+        document.getElementById('edit-prof-gmail').value = currentUser.gmail || '';
+        document.getElementById('edit-prof-username').value = currentUser.username || '';
+      } else {
+        viewSec.classList.remove('hidden');
+        editForm.classList.add('hidden');
+      }
+    }
+
+    function handleEditProfilePicChange(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        editProfPicBase64 = reader.result;
+        document.getElementById('edit-prof-pic-preview').src = editProfPicBase64;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProfileChanges(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const oldUsername = currentUser.username;
+      const newFname = document.getElementById('edit-prof-fname').value.trim();
+      const newLname = document.getElementById('edit-prof-lname').value.trim();
+      const newRole = document.getElementById('edit-prof-role').value.trim();
+      const newGmail = document.getElementById('edit-prof-gmail').value.trim();
+      const newUsername = document.getElementById('edit-prof-username').value.trim();
+
+      const duplicate = users.find(
+        u => u.username.toLowerCase() === newUsername.toLowerCase() && u.username.toLowerCase() !== oldUsername.toLowerCase()
+      );
+      if (duplicate) {
+        alert('මෙම Username එක වෙනත් ගිණුමක භාවිත වේ!');
+        return;
+      }
+
+      const idx = users.findIndex(u => u.username === oldUsername);
+      const updatedUser = {
+        ...currentUser,
+        fname: newFname,
+        lname: newLname,
+        role: newRole,
+        gmail: newGmail,
+        username: newUsername,
+        pic: editProfPicBase64 || currentUser.pic || DEFAULT_LOGO
+      };
+
+      if (idx !== -1) {
+        users[idx] = updatedUser;
+      } else {
+        users.push(updatedUser);
+      }
+
+      currentUser = updatedUser;
+      saveJSON(STORAGE_KEYS.USERS, users);
+      saveJSON(STORAGE_KEYS.CURRENT_USER, currentUser);
+
+      updateUserUI();
+      openUserMenuModal();
+    }
+
+    function updateSheetStatusIndicator() {
+      const dot = document.getElementById('sheet-status-dot');
+      if (!dot) return;
+      if (sheetConfig && sheetConfig.webAppUrl) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
       }
     }
 
     function openSheetModal() {
-      refreshSheetStatusUI();
-      const msg = document.getElementById('sheet-sync-msg');
-      if (msg) msg.classList.add('hidden');
-      const m = document.getElementById('sheet-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      document.getElementById('google-sheet-url-input').value = sheetConfig.webAppUrl || DEFAULT_SHEET_WEBAPP_URL;
+      document.getElementById('google-sheet-view-input').value = sheetConfig.viewUrl || '';
+      const msgEl = document.getElementById('sheet-sync-msg');
+      msgEl.classList.add('hidden');
+
+      const linkWrap = document.getElementById('open-sheet-link-wrap');
+      const anchor = document.getElementById('open-sheet-anchor');
+      if (sheetConfig.viewUrl) {
+        anchor.href = sheetConfig.viewUrl;
+        linkWrap.classList.remove('hidden');
+      } else {
+        linkWrap.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('sheet-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
+
     function closeSheetModal() {
-      const m = document.getElementById('sheet-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      const modal = document.getElementById('sheet-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showSheetMessage(text, isError = false) {
+      const msgEl = document.getElementById('sheet-sync-msg');
+      msgEl.textContent = text;
+      msgEl.className = `text-xs font-bold ${isError ? 'text-rose-600' : 'text-emerald-700'}`;
+      msgEl.classList.remove('hidden');
     }
 
     function saveGoogleSheetConfig() {
-      const url = (document.getElementById('google-sheet-url-input').value || '').trim();
-      const viewUrl = (document.getElementById('google-sheet-view-input').value || '').trim();
-      const msg = document.getElementById('sheet-sync-msg');
-      if (!url) {
-        msg.textContent = 'කරුණාකර Google Apps Script Web App URL එක ඇතුළත් කරන්න.';
-        msg.className = 'text-xs font-bold text-rose-600';
-        msg.classList.remove('hidden');
+      const webAppUrl = document.getElementById('google-sheet-url-input').value.trim();
+      const viewUrl = document.getElementById('google-sheet-view-input').value.trim();
+
+      if (webAppUrl && !webAppUrl.startsWith('https://script.google.com/')) {
+        showSheetMessage('කරුණාකර නිවැරදි Google Apps Script Web App URL එකක් (https://script.google.com/...) ඇතුළත් කරන්න.', true);
         return;
       }
-      localStorage.setItem(STORAGE_KEYS.SHEET_URL, url);
-      localStorage.setItem(STORAGE_KEYS.SHEET_VIEW, viewUrl);
-      refreshSheetStatusUI();
-      msg.textContent = 'Google Sheet URL සාර්ථකව save විය.';
-      msg.className = 'text-xs font-bold text-emerald-700';
-      msg.classList.remove('hidden');
+
+      sheetConfig = { webAppUrl, viewUrl };
+      saveJSON(STORAGE_KEYS.SHEET_CFG, sheetConfig);
+      updateSheetStatusIndicator();
+
+      const linkWrap = document.getElementById('open-sheet-link-wrap');
+      const anchor = document.getElementById('open-sheet-anchor');
+      if (viewUrl) {
+        anchor.href = viewUrl;
+        linkWrap.classList.remove('hidden');
+      } else {
+        linkWrap.classList.add('hidden');
+      }
+
+      showSheetMessage('Google Sheet සැකසුම් සාර්ථකව Save කරන ලදී!');
     }
 
-    async function pushPayloadToSheet(payload) {
-      const url = getSheetUrl();
-      if (!url) return { ok: false, reason: 'no-url' };
+    async function pushPayloadToGoogleSheet(payload) {
+      const url = (sheetConfig && sheetConfig.webAppUrl) || DEFAULT_SHEET_WEBAPP_URL;
+      if (!url) return false;
+
       try {
         await fetch(url, {
           method: 'POST',
@@ -1014,351 +1319,312 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
-        return { ok: true };
+        return true;
       } catch (err) {
-        return { ok: false, reason: err.message };
+        console.warn('Google Sheet push failed:', err);
+        return false;
+      }
+    }
+
+    async function pullFromGoogleSheet(silent = false) {
+      const url = (sheetConfig && sheetConfig.webAppUrl) || DEFAULT_SHEET_WEBAPP_URL;
+      if (!url) {
+        if (!silent) showSheetMessage('මුලින්ම Google Apps Script Web App URL එක ඇතුළත් කරන්න.', true);
+        return false;
+      }
+      try {
+        if (!silent) showSheetMessage('Google Sheet එකෙන් data ලබා ගනිමින් පවතී...');
+        const res = await fetch(url, { method: 'GET' });
+        const data = await res.json();
+        if (data && data.status === 'ok' && Array.isArray(data.bills)) {
+          const existingMap = new Map();
+          completedBills.forEach(b => {
+            existingMap.set(String(b.billNo || b.id), b);
+          });
+          data.bills.forEach((rb, idx) => {
+            const key = String(rb.billNo || rb.id || ('SHEET-' + idx));
+            const prev = existingMap.get(key) || {};
+            existingMap.set(key, {
+              id: prev.id || ('sheet-' + key + '-' + idx),
+              date: rb.date || prev.date || new Date().toLocaleDateString('en-GB'),
+              time: rb.time || prev.time || '',
+              billNo: rb.billNo || key,
+              shopName: rb.shopName || prev.shopName || 'Walk-in Shop',
+              routeName: rb.routeName || prev.routeName || '-',
+              payType: rb.payType || prev.payType || 'CASH',
+              grossSold: Number(rb.grossSold ?? prev.grossSold ?? 0),
+              totalReturn: Number(rb.totalReturn ?? prev.totalReturn ?? 0),
+              itemDiscTotal: Number(rb.itemDiscTotal ?? prev.itemDiscTotal ?? 0),
+              billDiscountAmount: Number(rb.billDiscountAmount ?? prev.billDiscountAmount ?? 0),
+              discountAmount: Number(rb.discountAmount ?? prev.discountAmount ?? 0),
+              netBill: Number(rb.netBill ?? prev.netBill ?? 0),
+              enteredBy: rb.enteredBy || prev.enteredBy || 'Sheet',
+              items: Array.isArray(rb.items) && rb.items.length ? rb.items : (prev.items || [])
+            });
+          });
+          completedBills = Array.from(existingMap.values());
+          saveJSON(STORAGE_KEYS.BILLS, completedBills);
+          updateHeaderCounts();
+          if (document.getElementById('reports-modal') && !document.getElementById('reports-modal').classList.contains('hidden')) {
+            renderReportsView();
+          }
+          if (!silent) showSheetMessage(`Google Sheet එකෙන් Bills ${data.bills.length} ක් සාර්ථකව Load විය!`);
+          return true;
+        }
+        if (!silent) showSheetMessage('Sheet එකේ bills හමු නොවීය හෝ response format එක වෙනස්.', true);
+        return false;
+      } catch (err) {
+        console.warn('Google Sheet pull failed:', err);
+        if (!silent) showSheetMessage('Sheet එකෙන් Load කිරීමට නොහැකි විය. Web App URL හා Access ("Anyone") පරීක්ෂා කරන්න.', true);
+        return false;
       }
     }
 
     async function syncAllToGoogleSheet() {
-      const msg = document.getElementById('sheet-sync-msg');
-      const url = getSheetUrl();
-      if (!url) { openSheetModal(); return; }
-      msg.textContent = 'Google Sheet එකට data යවමින් පවතී...';
-      msg.className = 'text-xs font-bold text-cyan-700';
-      msg.classList.remove('hidden');
-      const res = await pushPayloadToSheet({
+      const url = document.getElementById('google-sheet-url-input').value.trim() || sheetConfig.webAppUrl;
+      if (!url) {
+        showSheetMessage('කරුණාකර මුලින්ම Google Apps Script Web App URL එක ඇතුළත් කරන්න.', true);
+        return;
+      }
+      sheetConfig.webAppUrl = url;
+      saveJSON(STORAGE_KEYS.SHEET_CFG, sheetConfig);
+      updateSheetStatusIndicator();
+
+      showSheetMessage('Google Sheet වෙත සියලුම Bills, Items සහ Loads යවමින් පවතී...');
+      const ok = await pushPayloadToGoogleSheet({
         type: 'FULL_SYNC',
         syncedAt: new Date().toLocaleString(),
+        syncedBy: getUserFullName(currentUser),
         bills: completedBills,
-        loads: loadHistory,
-        products: products
+        items: items,
+        loads: loadHistory
       });
-      msg.textContent = res.ok
-        ? 'සියලු Bills, Loads සහ Items Google Sheet එකට යවන ලදී!'
-        : 'Sync කිරීමේදී ගැටලුවක් ඇති විය.';
-      msg.className = res.ok ? 'text-xs font-bold text-emerald-700' : 'text-xs font-bold text-rose-600';
-    }
 
-    async function pullFromGoogleSheet(fromReportModal = false) {
-      const url = getSheetUrl();
-      if (!url) { openSheetModal(); return; }
-      const msg = document.getElementById('sheet-sync-msg');
-      if (msg && !fromReportModal) {
-        msg.textContent = 'Google Sheet එකෙන් data ලබා ගනිමින් පවතී...';
-        msg.className = 'text-xs font-bold text-cyan-700';
-        msg.classList.remove('hidden');
-      }
-      try {
-        const res = await fetch(url);
-        const data = await res.json();
-        if (data && Array.isArray(data.bills) && data.bills.length > 0) {
-          const existingMap = new Map(completedBills.map(b => [String(b.billNo), b]));
-          data.bills.forEach(sb => {
-            if (!sb.billNo) return;
-            const prev = existingMap.get(String(sb.billNo));
-            existingMap.set(String(sb.billNo), {
-              id: prev ? prev.id : Date.now() + Math.random(),
-              billNo: String(sb.billNo),
-              shopName: String(sb.shopName || 'Walk-in Shop'),
-              routeName: String(sb.routeName || ''),
-              payType: String(sb.payType || 'CASH'),
-              date: String(sb.date || new Date().toLocaleDateString()),
-              time: String(sb.time || new Date().toLocaleTimeString()),
-              grossSold: Number(sb.grossSold || 0),
-              totalReturn: Number(sb.totalReturn || 0),
-              itemDiscTotal: Number(sb.itemDiscTotal || 0),
-              billDiscountAmount: Number(sb.billDiscountAmount || 0),
-              discountAmount: Number(sb.discountAmount || 0),
-              netBill: Number(sb.netBill || 0),
-              enteredBy: String(sb.enteredBy || 'Sheet'),
-              items: (prev && Array.isArray(prev.items) && prev.items.length) ? prev.items : (sb.items || [])
-            });
-          });
-          completedBills = Array.from(existingMap.values());
-          saveBills(completedBills);
-          updateHeaderCounts();
-          if (fromReportModal) renderReportsView();
-        }
-        if (msg && !fromReportModal) {
-          msg.textContent = `Sheet එකෙන් bills ${data.bills ? data.bills.length : 0}ක් sync විය.`;
-          msg.className = 'text-xs font-bold text-emerald-700';
-          msg.classList.remove('hidden');
-        }
-      } catch (e) {
-        if (msg && !fromReportModal) {
-          msg.textContent = 'Sheet එකෙන් data ගැනීමට නොහැකි විය (Apps Script doGet deploy කර ඇත්දැයි බලන්න).';
-          msg.className = 'text-xs font-bold text-amber-700';
-          msg.classList.remove('hidden');
-        }
+      if (ok) {
+        showSheetMessage('සියලුම දත්ත Google Sheet වෙත යවන ලදී! දැන් Sheet එක open කර Reports බලන්න.');
+      } else {
+        showSheetMessage('Sync කිරීමේදී ගැටලුවක් ඇති විය. URL එක නිවැරදිදැයි පරීක්ෂා කරන්න.', true);
       }
     }
 
-    // REPORTS & PRINT FUNCTIONS
     function openReportsModal() {
-      document.getElementById('rep-generated-date').textContent = new Date().toLocaleString();
+      const now = new Date();
+      const genEl = document.getElementById('rep-generated-date');
+      if (genEl) genEl.textContent = now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const modal = document.getElementById('reports-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
       renderReportsView();
-      const m = document.getElementById('reports-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
     }
+
     function closeReportsModal() {
-      const m = document.getElementById('reports-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-    function printReceiptOnly() {
-      document.body.classList.remove('printing-report');
-      document.body.classList.add('printing-receipt');
-      window.print();
-      setTimeout(() => document.body.classList.remove('printing-receipt'), 500);
-    }
-    function printOfficialReport() {
-      document.getElementById('rep-generated-date').textContent = new Date().toLocaleString();
-      document.body.classList.remove('printing-receipt');
-      document.body.classList.add('printing-report');
-      window.print();
-      setTimeout(() => document.body.classList.remove('printing-report'), 500);
+      const modal = document.getElementById('reports-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     function getFilteredBillsForReport() {
-      const dateQ = (document.getElementById('rep-date-filter').value || '').trim().toLowerCase();
-      const shopQ = (document.getElementById('rep-shop-filter').value || '').trim().toLowerCase();
-      const payQ = document.getElementById('rep-pay-filter').value || 'ALL';
+      const dateQ = (document.getElementById('rep-date-filter')?.value || '').trim().toLowerCase();
+      const shopQ = (document.getElementById('rep-shop-filter')?.value || '').trim().toLowerCase();
+      const payQ = document.getElementById('rep-pay-filter')?.value || 'ALL';
 
       return completedBills.filter(b => {
-        const matchesDate = !dateQ || String(b.date || '').toLowerCase().includes(dateQ);
-        const matchesShop = !shopQ ||
-          String(b.shopName || '').toLowerCase().includes(shopQ) ||
-          String(b.routeName || '').toLowerCase().includes(shopQ) ||
-          String(b.billNo || '').toLowerCase().includes(shopQ);
-        const matchesPay = payQ === 'ALL' || String(b.payType || 'CASH').toUpperCase() === payQ;
-        return matchesDate && matchesShop && matchesPay;
+        const bDate = String(b.date || '').toLowerCase();
+        const bShop = String(b.shopName || '').toLowerCase();
+        const bRoute = String(b.routeName || '').toLowerCase();
+        const bPay = String(b.payType || 'CASH').toUpperCase();
+
+        if (dateQ && !bDate.includes(dateQ)) return false;
+        if (shopQ && !bShop.includes(shopQ) && !bRoute.includes(shopQ)) return false;
+        if (payQ !== 'ALL' && bPay !== payQ) return false;
+        return true;
       });
     }
 
     function renderReportsView() {
-      const type = document.getElementById('rep-type').value;
-      const dateQ = (document.getElementById('rep-date-filter').value || '').trim();
-      const shopQ = (document.getElementById('rep-shop-filter').value || '').trim();
-      const payQ = document.getElementById('rep-pay-filter').value;
+      const type = document.getElementById('rep-type')?.value || 'BILLS_SUMMARY';
+      const dateQ = (document.getElementById('rep-date-filter')?.value || '').trim();
+      const shopQ = (document.getElementById('rep-shop-filter')?.value || '').trim();
+      const payQ = document.getElementById('rep-pay-filter')?.value || 'ALL';
 
       const titleEl = document.getElementById('rep-doc-title');
       const badgeEl = document.getElementById('rep-filter-badge');
-      const kpiEl = document.getElementById('rep-kpi-row');
-      const tableEl = document.getElementById('rep-table-container');
+      const kpiRow = document.getElementById('rep-kpi-row');
+      const tableWrap = document.getElementById('rep-table-container');
 
-      const parts = [];
-      if (dateQ) parts.push(`Date: ${dateQ}`);
-      if (shopQ) parts.push(`Shop/Route: ${shopQ}`);
-      if (payQ !== 'ALL') parts.push(`Pay: ${payQ}`);
-      badgeEl.textContent = parts.length ? parts.join(' | ') : 'Filter: All Records';
+      const filters = [];
+      if (dateQ) filters.push('Date: ' + dateQ);
+      if (shopQ) filters.push('Shop/Route: ' + shopQ);
+      if (payQ !== 'ALL') filters.push('Pay: ' + payQ);
+      if (badgeEl) badgeEl.textContent = filters.length ? filters.join(' | ') : 'Filter: All Records';
 
       const bills = getFilteredBillsForReport();
 
       if (type === 'BILLS_SUMMARY') {
-        titleEl.textContent = 'BILLS SUMMARY REPORT';
-        const gross = bills.reduce((s, b) => s + Number(b.grossSold || 0), 0);
-        const ret = bills.reduce((s, b) => s + Number(b.totalReturn || 0), 0);
-        const disc = bills.reduce((s, b) => s + Number(b.discountAmount || 0), 0);
-        const net = bills.reduce((s, b) => s + Number(b.netBill || 0), 0);
+        if (titleEl) titleEl.textContent = 'BILLS SUMMARY REPORT';
+        const totGross = bills.reduce((s, b) => s + Number(b.grossSold || 0), 0);
+        const totRet = bills.reduce((s, b) => s + Number(b.totalReturn || 0), 0);
+        const totDisc = bills.reduce((s, b) => s + Number(b.discountAmount || 0), 0);
+        const totNet = bills.reduce((s, b) => s + Number(b.netBill || 0), 0);
 
-        kpiEl.innerHTML = `
-          <div class="p-2.5 rounded-xl border bg-slate-50"><span class="text-slate-500 block">Bills Count</span><strong class="text-sm mono">${bills.length}</strong></div>
-          <div class="p-2.5 rounded-xl border bg-slate-50"><span class="text-slate-500 block">Gross Sold</span><strong class="text-sm mono">${formatMoney(gross)}</strong></div>
-          <div class="p-2.5 rounded-xl border bg-rose-50"><span class="text-rose-600 block">Returns</span><strong class="text-sm mono text-rose-700">${formatMoney(ret)}</strong></div>
-          <div class="p-2.5 rounded-xl border bg-amber-50"><span class="text-amber-700 block">Discounts</span><strong class="text-sm mono text-amber-800">${formatMoney(disc)}</strong></div>
-          <div class="p-2.5 rounded-xl border bg-emerald-50"><span class="text-emerald-700 block">Net Total</span><strong class="text-sm mono text-emerald-800">${formatMoney(net)}</strong></div>
+        kpiRow.innerHTML = `
+          <div class="bg-slate-50 p-2.5 rounded-lg border"><span class="text-slate-500 block">Bills</span><strong class="mono text-sm">${bills.length}</strong></div>
+          <div class="bg-slate-50 p-2.5 rounded-lg border"><span class="text-slate-500 block">Gross</span><strong class="mono text-sm">${formatMoney(totGross)}</strong></div>
+          <div class="bg-rose-50 p-2.5 rounded-lg border border-rose-200"><span class="text-rose-600 block">Returns</span><strong class="mono text-sm text-rose-700">${formatMoney(totRet)}</strong></div>
+          <div class="bg-amber-50 p-2.5 rounded-lg border border-amber-200"><span class="text-amber-700 block">Discounts</span><strong class="mono text-sm text-amber-800">${formatMoney(totDisc)}</strong></div>
+          <div class="bg-emerald-50 p-2.5 rounded-lg border border-emerald-200"><span class="text-emerald-700 block">Net Total</span><strong class="mono text-sm text-emerald-800">${formatMoney(totNet)}</strong></div>
         `;
 
-        tableEl.innerHTML = `
-          <table class="w-full text-xs text-left">
+        tableWrap.innerHTML = `
+          <table class="w-full text-xs text-left border-collapse">
             <thead class="bg-slate-900 text-white">
               <tr>
-                <th class="p-2">Bill No</th>
-                <th class="p-2">Date / Time</th>
-                <th class="p-2">Shop & Route</th>
-                <th class="p-2 text-center">Pay</th>
-                <th class="p-2 text-right">Gross</th>
-                <th class="p-2 text-right">Return</th>
-                <th class="p-2 text-right">Disc</th>
-                <th class="p-2 text-right">Net Bill</th>
+                <th class="p-2">Date</th><th class="p-2">Bill No</th><th class="p-2">Shop</th><th class="p-2">Route</th><th class="p-2">Pay</th>
+                <th class="p-2 text-right">Gross</th><th class="p-2 text-right">Return</th><th class="p-2 text-right">Disc</th><th class="p-2 text-right">Net</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-200">
               ${bills.length ? bills.map(b => `
                 <tr>
-                  <td class="p-2 font-bold mono">${b.billNo}</td>
-                  <td class="p-2 text-slate-600 mono">${b.date || ''} <span class="text-[10px]">${b.time || ''}</span></td>
-                  <td class="p-2 font-semibold">${b.shopName || 'Walk-in'} <span class="text-slate-400 text-[11px]">${b.routeName ? '(' + b.routeName + ')' : ''}</span></td>
-                  <td class="p-2 text-center font-bold">${b.payType || 'CASH'}</td>
-                  <td class="p-2 text-right mono">${formatMoney(b.grossSold || 0)}</td>
-                  <td class="p-2 text-right mono text-rose-600">${formatMoney(b.totalReturn || 0)}</td>
-                  <td class="p-2 text-right mono text-amber-700">${formatMoney(b.discountAmount || 0)}</td>
-                  <td class="p-2 text-right mono font-extrabold text-emerald-700">${formatMoney(b.netBill || 0)}</td>
+                  <td class="p-2 mono">${b.date || '-'}</td>
+                  <td class="p-2 mono font-bold">${b.billNo || '-'}</td>
+                  <td class="p-2 font-semibold">${b.shopName || 'Walk-in'}</td>
+                  <td class="p-2">${b.routeName || '-'}</td>
+                  <td class="p-2 mono">${b.payType || 'CASH'}</td>
+                  <td class="p-2 text-right mono">${formatMoney(b.grossSold)}</td>
+                  <td class="p-2 text-right mono text-rose-600">${formatMoney(b.totalReturn)}</td>
+                  <td class="p-2 text-right mono text-amber-700">${formatMoney(b.discountAmount)}</td>
+                  <td class="p-2 text-right mono font-bold text-emerald-700">${formatMoney(b.netBill)}</td>
                 </tr>
-              `).join('') : `<tr><td colspan="8" class="p-4 text-center text-slate-400">No bills found for selected filter.</td></tr>`}
+              `).join('') : `<tr><td colspan="9" class="p-4 text-center text-slate-400">No bills match the current filter.</td></tr>`}
             </tbody>
           </table>
         `;
       } else if (type === 'ITEM_SALES') {
-        titleEl.textContent = 'ITEM-WISE SALES & PROFIT REPORT';
-        const map = new Map();
-        products.forEach(p => map.set(p.id, {
-          code: p.code, name: p.name, cost: Number(p.costPrice || 0), price: Number(p.price || 0),
-          sold: 0, ret: 0, disc: 0, net: 0, profit: 0, stock: Number(p.stock || 0)
-        }));
+        if (titleEl) titleEl.textContent = 'ITEM-WISE SALES & PROFIT REPORT';
+        const statsMap = {};
+        items.forEach(it => {
+          statsMap[it.id] = { code: it.code, name: it.name, cost: Number(it.cost || 0), price: Number(it.price || 0), soldQty: 0, retQty: 0, netAmt: 0, profit: 0 };
+        });
         bills.forEach(b => {
-          (b.items || []).forEach(it => {
-            const prod = products.find(p => p.id === it.id);
-            const row = map.get(it.id) || {
-              code: prod ? prod.code : 'ITEM', name: it.name,
-              cost: prod ? Number(prod.costPrice || 0) : 0, price: Number(it.price || 0),
-              sold: 0, ret: 0, disc: 0, net: 0, profit: 0, stock: prod ? Number(prod.stock || 0) : 0
-            };
-            const sQty = Number(it.soldQty || 0);
-            const rQty = Number(it.returnQty || 0);
-            const dAmt = Number(it.itemDisc || 0);
-            const lineNet = Math.max(0, (sQty - rQty) * Number(it.price || 0) - dAmt);
-            const lineProfit = ((sQty - rQty) * (Number(it.price || 0) - row.cost)) - dAmt;
-            row.sold += sQty;
-            row.ret += rQty;
-            row.disc += dAmt;
-            row.net += lineNet;
-            row.profit += lineProfit;
-            map.set(it.id, row);
+          (b.items || []).forEach(ci => {
+            if (!statsMap[ci.id]) {
+              statsMap[ci.id] = { code: ci.code || '-', name: ci.name, cost: Number(ci.cost || 0), price: Number(ci.price || 0), soldQty: 0, retQty: 0, netAmt: 0, profit: 0 };
+            }
+            const sQty = Number(ci.soldQty || 0);
+            const rQty = Number(ci.retQty || 0);
+            const netQty = sQty - rQty;
+            const unitPrice = Number(ci.price || 0);
+            const unitCost = Number(ci.cost || 0);
+            const lineDisc = Number(ci.discount || 0);
+            const lineNet = Math.max(0, netQty * unitPrice - lineDisc);
+            statsMap[ci.id].soldQty += sQty;
+            statsMap[ci.id].retQty += rQty;
+            statsMap[ci.id].netAmt += lineNet;
+            statsMap[ci.id].profit += (netQty * (unitPrice - unitCost) - lineDisc);
           });
         });
-        const rows = Array.from(map.values());
-        const totSold = rows.reduce((s, r) => s + r.sold, 0);
-        const totRet = rows.reduce((s, r) => s + r.ret, 0);
-        const totNet = rows.reduce((s, r) => s + r.net, 0);
-        const totProfit = rows.reduce((s, r) => s + r.profit, 0);
+        const rows = Object.values(statsMap);
+        const totSold = rows.reduce((a, b) => a + b.soldQty, 0);
+        const totRet = rows.reduce((a, b) => a + b.retQty, 0);
+        const totAmt = rows.reduce((a, b) => a + b.netAmt, 0);
+        const totProf = rows.reduce((a, b) => a + b.profit, 0);
 
-        kpiEl.innerHTML = `
-          <div class="p-2.5 rounded-xl border bg-slate-50"><span class="text-slate-500 block">Items</span><strong class="text-sm mono">${rows.length}</strong></div>
-          <div class="p-2.5 rounded-xl border bg-emerald-50"><span class="text-emerald-700 block">Total Sold Qty</span><strong class="text-sm mono">${totSold}</strong></div>
-          <div class="p-2.5 rounded-xl border bg-rose-50"><span class="text-rose-600 block">Total Ret Qty</span><strong class="text-sm mono">${totRet}</strong></div>
-          <div class="p-2.5 rounded-xl border bg-slate-50"><span class="text-slate-600 block">Item Net Sales</span><strong class="text-sm mono">${formatMoney(totNet)}</strong></div>
-          <div class="p-2.5 rounded-xl border bg-cyan-50"><span class="text-cyan-700 block">Est. Profit</span><strong class="text-sm mono text-cyan-800">${formatMoney(totProfit)}</strong></div>
+        kpiRow.innerHTML = `
+          <div class="bg-slate-50 p-2.5 rounded-lg border"><span class="text-slate-500 block">Items</span><strong class="mono text-sm">${rows.length}</strong></div>
+          <div class="bg-emerald-50 p-2.5 rounded-lg border border-emerald-200"><span class="text-emerald-700 block">Sold Units</span><strong class="mono text-sm">${totSold}</strong></div>
+          <div class="bg-rose-50 p-2.5 rounded-lg border border-rose-200"><span class="text-rose-600 block">Ret Units</span><strong class="mono text-sm">${totRet}</strong></div>
+          <div class="bg-slate-50 p-2.5 rounded-lg border"><span class="text-slate-500 block">Item Net</span><strong class="mono text-sm">${formatMoney(totAmt)}</strong></div>
+          <div class="bg-cyan-50 p-2.5 rounded-lg border border-cyan-200"><span class="text-cyan-700 block">Est. Profit</span><strong class="mono text-sm text-cyan-800">${formatMoney(totProf)}</strong></div>
         `;
 
-        tableEl.innerHTML = `
-          <table class="w-full text-xs text-left">
+        tableWrap.innerHTML = `
+          <table class="w-full text-xs text-left border-collapse">
             <thead class="bg-slate-900 text-white">
-              <tr>
-                <th class="p-2">Code</th>
-                <th class="p-2">Item Name</th>
-                <th class="p-2 text-right">Sell Price</th>
-                <th class="p-2 text-center">Sold</th>
-                <th class="p-2 text-center">Ret</th>
-                <th class="p-2 text-right">Disc</th>
-                <th class="p-2 text-right">Net Sales</th>
-                <th class="p-2 text-right">Profit</th>
-                <th class="p-2 text-center">Stock</th>
-              </tr>
+              <tr><th class="p-2">Code</th><th class="p-2">Item</th><th class="p-2 text-center">Sold</th><th class="p-2 text-center">Ret</th><th class="p-2 text-right">Net Sales</th><th class="p-2 text-right">Profit</th></tr>
             </thead>
             <tbody class="divide-y divide-slate-200">
               ${rows.map(r => `
                 <tr>
-                  <td class="p-2 font-bold mono">${r.code}</td>
-                  <td class="p-2 font-semibold">${r.name}</td>
-                  <td class="p-2 text-right mono">${formatMoney(r.price)}</td>
-                  <td class="p-2 text-center mono text-emerald-700 font-bold">${r.sold}</td>
-                  <td class="p-2 text-center mono text-rose-600 font-bold">${r.ret}</td>
-                  <td class="p-2 text-right mono text-amber-700">${formatMoney(r.disc)}</td>
-                  <td class="p-2 text-right mono font-bold">${formatMoney(r.net)}</td>
-                  <td class="p-2 text-right mono font-extrabold ${r.profit >= 0 ? 'text-cyan-700' : 'text-rose-600'}">${formatMoney(r.profit)}</td>
-                  <td class="p-2 text-center mono font-bold">${r.stock}</td>
+                  <td class="p-2 mono">${r.code}</td>
+                  <td class="p-2 font-bold">${r.name}</td>
+                  <td class="p-2 text-center mono text-emerald-700 font-bold">${r.soldQty}</td>
+                  <td class="p-2 text-center mono text-rose-600 font-bold">${r.retQty}</td>
+                  <td class="p-2 text-right mono font-bold">${formatMoney(r.netAmt)}</td>
+                  <td class="p-2 text-right mono font-bold ${r.profit >= 0 ? 'text-cyan-700' : 'text-rose-600'}">${formatMoney(r.profit)}</td>
                 </tr>
               `).join('')}
             </tbody>
           </table>
         `;
       } else if (type === 'SHOP_WISE') {
-        titleEl.textContent = 'SHOP & ROUTE COLLECTION REPORT';
-        const shopMap = new Map();
+        if (titleEl) titleEl.textContent = 'SHOP-WISE COLLECTION REPORT';
+        const shopMap = {};
         bills.forEach(b => {
-          const key = `${b.shopName || 'Walk-in Shop'}||${b.routeName || '-'}`;
-          const cur = shopMap.get(key) || { shop: b.shopName || 'Walk-in Shop', route: b.routeName || '-', count: 0, cash: 0, credit: 0, total: 0 };
-          cur.count += 1;
+          const key = (b.shopName || 'Walk-in Shop') + ' (' + (b.routeName || '-') + ')';
+          if (!shopMap[key]) shopMap[key] = { shop: key, bills: 0, cash: 0, credit: 0, total: 0 };
+          shopMap[key].bills += 1;
           const net = Number(b.netBill || 0);
-          if (b.payType === 'CREDIT') cur.credit += net;
-          else cur.cash += net;
-          cur.total += net;
-          shopMap.set(key, cur);
+          if (String(b.payType || 'CASH').toUpperCase() === 'CREDIT') shopMap[key].credit += net;
+          else shopMap[key].cash += net;
+          shopMap[key].total += net;
         });
-        const list = Array.from(shopMap.values());
+        const list = Object.values(shopMap).sort((a, b) => b.total - a.total);
         const totCash = list.reduce((s, x) => s + x.cash, 0);
         const totCredit = list.reduce((s, x) => s + x.credit, 0);
         const totAll = list.reduce((s, x) => s + x.total, 0);
 
-        kpiEl.innerHTML = `
-          <div class="p-2.5 rounded-xl border bg-slate-50"><span class="text-slate-500 block">Shops</span><strong class="text-sm mono">${list.length}</strong></div>
-          <div class="p-2.5 rounded-xl border bg-emerald-50"><span class="text-emerald-700 block">Cash Total</span><strong class="text-sm mono">${formatMoney(totCash)}</strong></div>
-          <div class="p-2.5 rounded-xl border bg-amber-50"><span class="text-amber-700 block">Credit Total</span><strong class="text-sm mono">${formatMoney(totCredit)}</strong></div>
-          <div class="p-2.5 rounded-xl border bg-indigo-50 col-span-2"><span class="text-indigo-700 block">Grand Collection</span><strong class="text-sm mono">${formatMoney(totAll)}</strong></div>
+        kpiRow.innerHTML = `
+          <div class="bg-slate-50 p-2.5 rounded-lg border"><span class="text-slate-500 block">Shops</span><strong class="mono text-sm">${list.length}</strong></div>
+          <div class="bg-emerald-50 p-2.5 rounded-lg border border-emerald-200"><span class="text-emerald-700 block">Cash</span><strong class="mono text-sm">${formatMoney(totCash)}</strong></div>
+          <div class="bg-amber-50 p-2.5 rounded-lg border border-amber-200"><span class="text-amber-700 block">Credit</span><strong class="mono text-sm">${formatMoney(totCredit)}</strong></div>
+          <div class="bg-cyan-50 p-2.5 rounded-lg border border-cyan-200 col-span-2"><span class="text-cyan-700 block">Total Collection</span><strong class="mono text-sm">${formatMoney(totAll)}</strong></div>
         `;
 
-        tableEl.innerHTML = `
-          <table class="w-full text-xs text-left">
+        tableWrap.innerHTML = `
+          <table class="w-full text-xs text-left border-collapse">
             <thead class="bg-slate-900 text-white">
-              <tr>
-                <th class="p-2">Shop Name</th>
-                <th class="p-2">Route</th>
-                <th class="p-2 text-center">Bills</th>
-                <th class="p-2 text-right">Cash</th>
-                <th class="p-2 text-right">Credit</th>
-                <th class="p-2 text-right">Total</th>
-              </tr>
+              <tr><th class="p-2">Shop (Route)</th><th class="p-2 text-center">Bills</th><th class="p-2 text-right">Cash</th><th class="p-2 text-right">Credit</th><th class="p-2 text-right">Total</th></tr>
             </thead>
             <tbody class="divide-y divide-slate-200">
               ${list.length ? list.map(x => `
                 <tr>
                   <td class="p-2 font-bold">${x.shop}</td>
-                  <td class="p-2 text-slate-600">${x.route}</td>
-                  <td class="p-2 text-center mono">${x.count}</td>
-                  <td class="p-2 text-right mono text-emerald-700 font-bold">${formatMoney(x.cash)}</td>
-                  <td class="p-2 text-right mono text-amber-700 font-bold">${formatMoney(x.credit)}</td>
-                  <td class="p-2 text-right mono font-extrabold">${formatMoney(x.total)}</td>
+                  <td class="p-2 text-center mono">${x.bills}</td>
+                  <td class="p-2 text-right mono text-emerald-700">${formatMoney(x.cash)}</td>
+                  <td class="p-2 text-right mono text-amber-700">${formatMoney(x.credit)}</td>
+                  <td class="p-2 text-right mono font-bold">${formatMoney(x.total)}</td>
                 </tr>
-              `).join('') : `<tr><td colspan="6" class="p-4 text-center text-slate-400">No shop data available.</td></tr>`}
+              `).join('') : `<tr><td colspan="5" class="p-4 text-center text-slate-400">No shop records found.</td></tr>`}
             </tbody>
           </table>
         `;
-      } else {
-        titleEl.textContent = 'STOCK & LOADS REPORT';
-        const totalStockUnits = products.reduce((s, p) => s + Number(p.stock || 0), 0);
-        const totalStockValue = products.reduce((s, p) => s + (Number(p.stock || 0) * Number(p.price || 0)), 0);
+      } else if (type === 'STOCK_LOADS') {
+        if (titleEl) titleEl.textContent = 'STOCK & LOADS REPORT';
+        const totStockUnits = items.reduce((s, i) => s + Number(i.stock || 0), 0);
+        const totStockValue = items.reduce((s, i) => s + Number(i.stock || 0) * Number(i.cost || 0), 0);
 
-        kpiEl.innerHTML = `
-          <div class="p-2.5 rounded-xl border bg-slate-50"><span class="text-slate-500 block">Total SKUs</span><strong class="text-sm mono">${products.length}</strong></div>
-          <div class="p-2.5 rounded-xl border bg-emerald-50"><span class="text-emerald-700 block">Stock Units</span><strong class="text-sm mono">${totalStockUnits}</strong></div>
-          <div class="p-2.5 rounded-xl border bg-indigo-50"><span class="text-indigo-700 block">Stock Value</span><strong class="text-sm mono">${formatMoney(totalStockValue)}</strong></div>
-          <div class="p-2.5 rounded-xl border bg-amber-50 col-span-2"><span class="text-amber-700 block">Loads Recorded</span><strong class="text-sm mono">${loadHistory.length}</strong></div>
+        kpiRow.innerHTML = `
+          <div class="bg-slate-50 p-2.5 rounded-lg border"><span class="text-slate-500 block">SKUs</span><strong class="mono text-sm">${items.length}</strong></div>
+          <div class="bg-cyan-50 p-2.5 rounded-lg border border-cyan-200"><span class="text-cyan-700 block">Stock Units</span><strong class="mono text-sm">${totStockUnits}</strong></div>
+          <div class="bg-amber-50 p-2.5 rounded-lg border border-amber-200"><span class="text-amber-700 block">Loads</span><strong class="mono text-sm">${loadHistory.length}</strong></div>
+          <div class="bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 col-span-2"><span class="text-emerald-700 block">Stock Cost Value</span><strong class="mono text-sm">${formatMoney(totStockValue)}</strong></div>
         `;
 
-        tableEl.innerHTML = `
-          <table class="w-full text-xs text-left">
+        tableWrap.innerHTML = `
+          <table class="w-full text-xs text-left border-collapse">
             <thead class="bg-slate-900 text-white">
-              <tr>
-                <th class="p-2">Code</th>
-                <th class="p-2">Item Name</th>
-                <th class="p-2 text-right">Cost Price</th>
-                <th class="p-2 text-right">Sell Price</th>
-                <th class="p-2 text-center">Current Stock</th>
-                <th class="p-2 text-right">Stock Value</th>
-              </tr>
+              <tr><th class="p-2">Code</th><th class="p-2">Item</th><th class="p-2 text-right">Cost</th><th class="p-2 text-right">Sell</th><th class="p-2 text-center">Current Stock</th><th class="p-2 text-right">Stock Value</th></tr>
             </thead>
             <tbody class="divide-y divide-slate-200">
-              ${products.map(p => `
+              ${items.map(i => `
                 <tr>
-                  <td class="p-2 font-bold mono">${p.code}</td>
-                  <td class="p-2 font-semibold">${p.name}</td>
-                  <td class="p-2 text-right mono">${formatMoney(p.costPrice)}</td>
-                  <td class="p-2 text-right mono">${formatMoney(p.price)}</td>
-                  <td class="p-2 text-center mono font-extrabold ${Number(p.stock) <= 15 ? 'text-rose-600' : 'text-emerald-700'}">${p.stock}</td>
-                  <td class="p-2 text-right mono font-bold">${formatMoney(Number(p.stock || 0) * Number(p.price || 0))}</td>
+                  <td class="p-2 mono">${i.code}</td>
+                  <td class="p-2 font-bold">${i.name}</td>
+                  <td class="p-2 text-right mono">${formatMoney(i.cost)}</td>
+                  <td class="p-2 text-right mono text-emerald-700">${formatMoney(i.price)}</td>
+                  <td class="p-2 text-center mono font-bold ${i.stock <= 10 ? 'text-rose-600' : 'text-slate-900'}">${i.stock}</td>
+                  <td class="p-2 text-right mono font-bold">${formatMoney(Number(i.stock || 0) * Number(i.cost || 0))}</td>
                 </tr>
               `).join('')}
             </tbody>
@@ -1367,393 +1633,322 @@
       }
     }
 
-    // AUTH & PROFILE
-    let pendingRegPicData = DEFAULT_LOGO_SRC;
-    let pendingEditPicData = null;
-
-    function openRegisterModal() {
-      pendingRegPicData = DEFAULT_LOGO_SRC;
-      document.getElementById('reg-pic-preview').src = DEFAULT_LOGO_SRC;
-      document.getElementById('reg-pic-file').value = '';
-      document.getElementById('reg-error').classList.add('hidden');
-      const m = document.getElementById('register-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-    function closeRegisterModal() {
-      const m = document.getElementById('register-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-    function handleProfilePicChange(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        pendingRegPicData = e.target.result;
-        document.getElementById('reg-pic-preview').src = pendingRegPicData;
-      };
-      reader.readAsDataURL(file);
-    }
-    function createUserAccount(event) {
-      event.preventDefault();
-      const fname = document.getElementById('reg-fname').value.trim();
-      const lname = document.getElementById('reg-lname').value.trim();
-      const role = document.getElementById('reg-role').value.trim();
-      const gmail = document.getElementById('reg-gmail').value.trim().toLowerCase();
-      const username = document.getElementById('reg-username').value.trim();
-      const password = document.getElementById('reg-password').value;
-      const errEl = document.getElementById('reg-error');
-
-      const users = getStoredUsers();
-      if (users.some(u => u.username.toLowerCase() === username.toLowerCase()) || username.toLowerCase() === 'admin') {
-        errEl.textContent = 'මෙම Username එක දැනටමත් භාවිතයේ ඇත.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      const newUser = {
-        id: Date.now(),
-        fname, lname, role, gmail, username, password,
-        pic: pendingRegPicData || DEFAULT_LOGO_SRC
-      };
-      users.push(newUser);
-      saveStoredUsers(users);
-      setSessionUser(newUser);
-      closeRegisterModal();
-      applyAuthenticatedUI(newUser);
-      event.target.reset();
-    }
-    function handleLogin(event) {
-      event.preventDefault();
-      const username = document.getElementById('login-username').value.trim();
-      const password = document.getElementById('login-password').value;
-      const errEl = document.getElementById('login-error');
-
-      if (username === 'admin' && password === '1234') {
-        const adminUser = {
-          id: 'admin', fname: 'Admin', lname: 'AW', role: 'System Administrator',
-          gmail: 'anurawitharana47@gmail.com', username: 'admin', pic: DEFAULT_LOGO_SRC
-        };
-        setSessionUser(adminUser);
-        errEl.classList.add('hidden');
-        applyAuthenticatedUI(adminUser);
-        return;
-      }
-      const users = getStoredUsers();
-      const found = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
-      if (found) {
-        setSessionUser(found);
-        errEl.classList.add('hidden');
-        applyAuthenticatedUI(found);
-      } else {
-        errEl.textContent = 'Username හෝ Password වැරදියි.';
-        errEl.classList.remove('hidden');
-      }
-    }
-    function applyAuthenticatedUI(user) {
-      document.getElementById('login-overlay').classList.add('hidden');
-      document.getElementById('header-user-fname').textContent = user.fname || 'Staff';
-      document.getElementById('header-user-pic').src = user.pic || DEFAULT_LOGO_SRC;
-    }
-    function handleUserPillClick() {
-      const user = getSessionUser();
-      if (!user) { document.getElementById('login-overlay').classList.remove('hidden'); return; }
-      toggleProfileEditMode(false);
-      document.getElementById('menu-user-pic').src = user.pic || DEFAULT_LOGO_SRC;
-      document.getElementById('menu-user-fullname').textContent = `${user.fname || ''} ${user.lname || ''}`.trim();
-      document.getElementById('menu-user-role').textContent = user.role || 'Staff Member';
-      document.getElementById('menu-user-gmail').textContent = user.gmail || '';
-      document.getElementById('menu-user-username').textContent = `@${user.username}`;
-      const m = document.getElementById('user-menu-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-    function toggleProfileEditMode(isEdit) {
-      const viewSec = document.getElementById('profile-view-section');
-      const editForm = document.getElementById('profile-edit-form');
-      if (isEdit) {
-        const user = getSessionUser() || {};
-        pendingEditPicData = user.pic || DEFAULT_LOGO_SRC;
-        document.getElementById('edit-prof-pic-preview').src = pendingEditPicData;
-        document.getElementById('edit-prof-pic-file').value = '';
-        document.getElementById('edit-prof-fname').value = user.fname || '';
-        document.getElementById('edit-prof-lname').value = user.lname || '';
-        document.getElementById('edit-prof-role').value = user.role || '';
-        document.getElementById('edit-prof-gmail').value = user.gmail || '';
-        document.getElementById('edit-prof-username').value = user.username || '';
-        viewSec.classList.add('hidden');
-        editForm.classList.remove('hidden');
-      } else {
-        viewSec.classList.remove('hidden');
-        editForm.classList.add('hidden');
-      }
-    }
-    function handleEditProfilePicChange(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        pendingEditPicData = e.target.result;
-        document.getElementById('edit-prof-pic-preview').src = pendingEditPicData;
-      };
-      reader.readAsDataURL(file);
-    }
-    function saveProfileChanges(event) {
-      event.preventDefault();
-      const current = getSessionUser();
-      if (!current) return;
-      const fname = document.getElementById('edit-prof-fname').value.trim();
-      const lname = document.getElementById('edit-prof-lname').value.trim();
-      const role = document.getElementById('edit-prof-role').value.trim();
-      const gmail = document.getElementById('edit-prof-gmail').value.trim().toLowerCase();
-      const username = document.getElementById('edit-prof-username').value.trim();
-      const updatedUser = { ...current, fname, lname, role, gmail, username, pic: pendingEditPicData || current.pic || DEFAULT_LOGO_SRC };
-      if (current.id !== 'admin') {
-        const users = getStoredUsers();
-        const idx = users.findIndex(u => u.id === current.id);
-        if (idx !== -1) { users[idx] = updatedUser; saveStoredUsers(users); }
-      }
-      setSessionUser(updatedUser);
-      applyAuthenticatedUI(updatedUser);
-      toggleProfileEditMode(false);
-      closeUserMenuModal();
-    }
-    function closeUserMenuModal() {
-      const m = document.getElementById('user-menu-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-    function logoutUser() {
-      setSessionUser(null);
-      closeUserMenuModal();
-      document.getElementById('login-username').value = '';
-      document.getElementById('login-password').value = '';
-      document.getElementById('login-overlay').classList.remove('hidden');
+    function printOfficialReport() {
+      document.body.classList.remove('printing-receipt');
+      document.body.classList.add('printing-report');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('printing-report');
+      }, 400);
     }
 
-    // DATA STORAGE
-    function loadProducts() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
-        if (!raw) return DEFAULT_PRODUCTS.map(p => ({ ...p }));
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_PRODUCTS.map(p => ({ ...p }));
-      } catch { return DEFAULT_PRODUCTS.map(p => ({ ...p })); }
+    function printReceiptOnly() {
+      document.body.classList.remove('printing-report');
+      document.body.classList.add('printing-receipt');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('printing-receipt');
+      }, 400);
     }
-    function loadBills() {
-      try { const raw = localStorage.getItem(STORAGE_KEYS.BILLS); return raw ? JSON.parse(raw) : []; } catch { return []; }
-    }
-    function loadLoads() {
-      try { const raw = localStorage.getItem(STORAGE_KEYS.LOADS); return raw ? JSON.parse(raw) : []; } catch { return []; }
-    }
-    function saveProducts(list) { localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(list)); }
-    function saveBills(list) { localStorage.setItem(STORAGE_KEYS.BILLS, JSON.stringify(list)); }
-    function saveLoads(list) { localStorage.setItem(STORAGE_KEYS.LOADS, JSON.stringify(list)); }
 
-    let products = loadProducts();
-    let completedBills = loadBills();
-    let loadHistory = loadLoads();
-    let cart = [];
-    let viewMode = 'card';
-    let editingBillId = null;
-
-    function formatMoney(val) {
-      return 'Rs. ' + Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-    function generateNextBillNumber() {
-      const num = String(completedBills.length + 1).padStart(3, '0');
-      return `AW-${new Date().getFullYear()}-${num}`;
-    }
-    function generateNextLoadRef() {
-      const num = String(loadHistory.length + 1).padStart(2, '0');
-      return `LOAD-${new Date().getFullYear()}-${num}`;
-    }
     function updateHeaderCounts() {
-      document.getElementById('total-item-count').textContent = products.length;
-      document.getElementById('header-bill-count').textContent = completedBills.length;
-      document.getElementById('header-load-count').textContent = loadHistory.length;
+      const billCountEl = document.getElementById('header-bill-count');
+      const loadCountEl = document.getElementById('header-load-count');
+      const itemCountEl = document.getElementById('total-item-count');
+      if (billCountEl) billCountEl.textContent = completedBills.length;
+      if (loadCountEl) loadCountEl.textContent = loadHistory.length;
+      if (itemCountEl) itemCountEl.textContent = items.length;
+    }
+
+    function generateNextBillNumber() {
+      const nextNum = completedBills.length + 1;
+      return 'INV-' + String(nextNum).padStart(3, '0');
     }
 
     function setViewMode(mode) {
       viewMode = mode;
-      const cardBtn = document.getElementById('btn-card-view');
-      const listBtn = document.getElementById('btn-list-view');
+      localStorage.setItem(STORAGE_KEYS.VIEW_MODE, mode);
+      const btnCard = document.getElementById('btn-card-view');
+      const btnList = document.getElementById('btn-list-view');
       if (mode === 'card') {
-        cardBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs flex items-center gap-1.5 transition';
-        listBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition';
+        btnCard.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs flex items-center gap-1.5 transition';
+        btnList.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition';
       } else {
-        listBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs flex items-center gap-1.5 transition';
-        cardBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition';
+        btnList.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs flex items-center gap-1.5 transition';
+        btnCard.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition';
       }
       renderProducts();
     }
 
     function renderProducts() {
-      const q = (document.getElementById('search-input').value || '').toLowerCase().trim();
       const container = document.getElementById('product-container');
-      const filtered = products.filter(p => p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q));
-      updateHeaderCounts();
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
 
-      if (!filtered.length) {
-        container.innerHTML = `<div class="text-center py-12 text-slate-400"><p class="font-semibold text-sm">No items match "${q}"</p></div>`;
+      const filtered = items.filter(
+        it =>
+          it.name.toLowerCase().includes(q) ||
+          it.code.toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white/90 rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm">
+            No matching items found. Click <b>Add</b> to create a new item.
+          </div>
+        `;
         return;
       }
 
       if (viewMode === 'card') {
-        container.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">` + filtered.map(p => {
-          const inCart = cart.find(c => c.id === p.id);
-          const lowStock = p.stock <= 15;
-          return `
-            <div onclick="addToCart(${p.id})" class="group bg-white/95 rounded-2xl border ${inCart ? 'border-cyan-500 ring-2 ring-cyan-500/20' : 'border-slate-200 hover:border-cyan-400'} p-3.5 shadow-2xs hover:shadow-md transition cursor-pointer flex flex-col justify-between">
-              <div>
-                <div class="flex items-start justify-between gap-2 mb-2">
-                  <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${p.color || 'from-cyan-500 to-blue-600'} text-white flex items-center justify-center shadow-xs shrink-0">
-                    <i class="fa-solid ${p.icon || 'fa-box'} text-sm"></i>
+        container.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+            ${filtered.map(item => {
+              const inCart = cart.some(c => c.id === item.id);
+              const lowStock = item.stock <= 10;
+              return `
+                <div onclick="addToCart(${item.id})" class="group bg-white/95 hover:bg-white rounded-2xl p-3 border ${inCart ? 'border-cyan-500 ring-2 ring-cyan-500/20' : 'border-slate-200 hover:border-cyan-400'} shadow-2xs hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-2">
+                  <div class="flex items-start justify-between gap-1.5">
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 mono">${item.code}</span>
+                    <div class="flex items-center gap-1">
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-md mono ${lowStock ? 'bg-rose-100 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">Stk: ${item.stock}</span>
+                      <button type="button" onclick="event.stopPropagation(); openEditItemModal(${item.id})" title="Edit Item" class="text-slate-400 hover:text-cyan-600 p-0.5">
+                        <i class="fa-solid fa-pen text-[11px]"></i>
+                      </button>
+                    </div>
                   </div>
-                  <div class="flex items-center gap-1">
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${lowStock ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'} mono">Stk: ${p.stock}</span>
-                    <button type="button" onclick="event.stopPropagation(); openEditItemModal(${p.id})" class="p-1 text-slate-400 hover:text-cyan-700"><i class="fa-solid fa-pen text-xs"></i></button>
+                  <div>
+                    <h3 class="font-bold text-slate-900 text-xs sm:text-sm leading-snug line-clamp-2 group-hover:text-cyan-700 transition">${item.name}</h3>
+                  </div>
+                  <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+                    <span class="font-extrabold text-xs sm:text-sm text-emerald-700 mono">${formatMoney(item.price)}</span>
+                    <span class="w-7 h-7 rounded-lg ${inCart ? 'bg-cyan-600 text-white' : 'bg-slate-100 text-slate-700 group-hover:bg-cyan-600 group-hover:text-white'} flex items-center justify-center text-xs transition">
+                      <i class="fa-solid ${inCart ? 'fa-check' : 'fa-plus'}"></i>
+                    </span>
                   </div>
                 </div>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mono">${p.code}</span>
-                <h3 class="font-extrabold text-slate-800 text-sm leading-snug mt-0.5">${p.name}</h3>
-              </div>
-              <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-                <span class="font-extrabold text-sm text-emerald-700 mono">Rs. ${Number(p.price).toFixed(2)}</span>
-                <span class="text-[11px] font-bold ${inCart ? 'text-cyan-700' : 'text-slate-500'}">${inCart ? `Sold: ${inCart.soldQty} | Ret: ${inCart.returnQty}` : '+ Add'}</span>
-              </div>
-            </div>
-          `;
-        }).join('') + `</div>`;
+              `;
+            }).join('')}
+          </div>
+        `;
       } else {
-        container.innerHTML = `<div class="bg-white/95 rounded-2xl border border-slate-200 divide-y divide-slate-100 overflow-hidden">` + filtered.map(p => {
-          const inCart = cart.find(c => c.id === p.id);
-          return `
-            <div onclick="addToCart(${p.id})" class="px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-cyan-50/50 cursor-pointer transition">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="text-[10px] font-bold text-slate-400 mono">${p.code}</span>
-                  <span class="font-extrabold text-xs sm:text-sm text-slate-800 truncate">${p.name}</span>
+        container.innerHTML = `
+          <div class="bg-white/95 rounded-2xl border border-slate-200 divide-y divide-slate-100 overflow-hidden">
+            ${filtered.map(item => {
+              const inCart = cart.some(c => c.id === item.id);
+              const lowStock = item.stock <= 10;
+              return `
+                <div onclick="addToCart(${item.id})" class="px-3.5 py-2.5 hover:bg-cyan-50/60 flex items-center justify-between gap-2 cursor-pointer transition">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 mono">${item.code}</span>
+                      <p class="font-bold text-xs sm:text-sm text-slate-900 truncate">${item.name}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2.5 shrink-0">
+                    <span class="text-[11px] font-bold mono ${lowStock ? 'text-rose-600' : 'text-slate-500'}">Stk: ${item.stock}</span>
+                    <span class="font-extrabold text-xs sm:text-sm text-emerald-700 mono">${formatMoney(item.price)}</span>
+                    <button type="button" onclick="event.stopPropagation(); openEditItemModal(${item.id})" class="text-slate-400 hover:text-cyan-600 p-1">
+                      <i class="fa-solid fa-pen text-xs"></i>
+                    </button>
+                    <span class="w-7 h-7 rounded-lg ${inCart ? 'bg-cyan-600 text-white' : 'bg-slate-100 text-slate-700'} flex items-center justify-center text-xs">
+                      <i class="fa-solid ${inCart ? 'fa-check' : 'fa-plus'}"></i>
+                    </span>
+                  </div>
                 </div>
-                <span class="text-[11px] text-slate-500 mono">Stock: ${p.stock}</span>
-              </div>
-              <div class="flex items-center gap-2.5 shrink-0">
-                <span class="font-extrabold text-xs sm:text-sm text-emerald-700 mono">Rs. ${Number(p.price).toFixed(2)}</span>
-                <button type="button" onclick="event.stopPropagation(); openEditItemModal(${p.id})" class="p-1.5 text-slate-400 hover:text-cyan-700"><i class="fa-solid fa-pen text-xs"></i></button>
-                ${inCart ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800 mono">S:${inCart.soldQty} R:${inCart.returnQty}</span>` : `<span class="text-xs font-bold text-cyan-600"><i class="fa-solid fa-circle-plus"></i></span>`}
-              </div>
-            </div>
-          `;
-        }).join('') + `</div>`;
+              `;
+            }).join('')}
+          </div>
+        `;
       }
     }
 
-    function addToCart(productId) {
-      const prod = products.find(p => p.id === productId);
+    function addToCart(itemId) {
+      const prod = items.find(i => i.id === itemId);
       if (!prod) return;
-      const existing = cart.find(c => c.id === productId);
-      if (existing) existing.soldQty += 1;
-      else cart.push({ id: prod.id, name: prod.name, price: Number(prod.price), soldQty: 1, returnQty: 0, itemDisc: 0 });
+
+      const existing = cart.find(c => c.id === itemId);
+      if (existing) {
+        existing.soldQty = Number(existing.soldQty || 0) + 1;
+      } else {
+        cart.push({
+          id: prod.id,
+          code: prod.code,
+          name: prod.name,
+          cost: Number(prod.cost || 0),
+          price: Number(prod.price || 0),
+          soldQty: 1,
+          retQty: 0,
+          discount: 0
+        });
+      }
+
       renderCart();
       renderProducts();
     }
-    function changeSoldQty(id, delta) {
-      const item = cart.find(c => c.id === id);
-      if (!item) return;
-      item.soldQty = Math.max(0, Number(item.soldQty || 0) + delta);
-      if (item.soldQty === 0 && item.returnQty === 0) cart = cart.filter(c => c.id !== id);
+
+    function updateCartSold(itemId, val) {
+      const row = cart.find(c => c.id === itemId);
+      if (!row) return;
+      row.soldQty = Math.max(0, parseInt(val, 10) || 0);
       renderCart();
-      renderProducts();
     }
-    function setSoldQtyDirect(id, val) {
-      const item = cart.find(c => c.id === id);
-      if (!item) return;
-      item.soldQty = Math.max(0, parseInt(val || 0, 10) || 0);
-      if (item.soldQty === 0 && item.returnQty === 0) cart = cart.filter(c => c.id !== id);
+
+    function stepCartSold(itemId, delta) {
+      const row = cart.find(c => c.id === itemId);
+      if (!row) return;
+      row.soldQty = Math.max(0, (parseInt(row.soldQty, 10) || 0) + delta);
       renderCart();
-      renderProducts();
     }
-    function changeReturnQty(id, delta) {
-      const item = cart.find(c => c.id === id);
-      if (!item) return;
-      item.returnQty = Math.max(0, Number(item.returnQty || 0) + delta);
-      if (item.soldQty === 0 && item.returnQty === 0) cart = cart.filter(c => c.id !== id);
+
+    function updateCartReturn(itemId, val) {
+      const row = cart.find(c => c.id === itemId);
+      if (!row) return;
+      row.retQty = Math.max(0, parseInt(val, 10) || 0);
       renderCart();
-      renderProducts();
     }
-    function setReturnQtyDirect(id, val) {
-      const item = cart.find(c => c.id === id);
-      if (!item) return;
-      item.returnQty = Math.max(0, parseInt(val || 0, 10) || 0);
-      if (item.soldQty === 0 && item.returnQty === 0) cart = cart.filter(c => c.id !== id);
+
+    function stepCartReturn(itemId, delta) {
+      const row = cart.find(c => c.id === itemId);
+      if (!row) return;
+      row.retQty = Math.max(0, (parseInt(row.retQty, 10) || 0) + delta);
       renderCart();
-      renderProducts();
     }
-    function setItemDiscDirect(id, val) {
-      const item = cart.find(c => c.id === id);
-      if (!item) return;
-      item.itemDisc = Math.max(0, parseFloat(val || 0) || 0);
+
+    function updateCartItemDiscount(itemId, val) {
+      const row = cart.find(c => c.id === itemId);
+      if (!row) return;
+      row.discount = Math.max(0, parseFloat(val) || 0);
       updateBillTotals();
+    }
+
+    function removeFromCart(itemId) {
+      cart = cart.filter(c => c.id !== itemId);
+      renderCart();
+      renderProducts();
     }
 
     function renderCart() {
       const container = document.getElementById('cart-items-container');
-      if (!cart.length) {
-        container.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-slate-400 py-10 text-center px-4"><i class="fa-solid fa-basket-shopping text-3xl mb-2 text-slate-300"></i><p class="font-bold text-xs sm:text-sm text-slate-500">No items in current bill</p><p class="text-[11px] mt-0.5">Tap any item on the left to add Sold / Return qty</p></div>`;
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-slate-400 py-10 text-center px-4">
+            <i class="fa-solid fa-basket-shopping text-3xl mb-2 opacity-50"></i>
+            <p class="text-xs sm:text-sm font-semibold">No items in bill yet</p>
+            <p class="text-[11px] mt-0.5">Click any item on the left to add Sold & Return quantities</p>
+          </div>
+        `;
         updateBillTotals();
         return;
       }
-      container.innerHTML = cart.map(item => {
-        const lineGross = item.soldQty * item.price;
-        const lineRet = item.returnQty * item.price;
-        const lineNet = Math.max(0, lineGross - lineRet - Number(item.itemDisc || 0));
+
+      container.innerHTML = cart.map(row => {
+        const soldAmt = (row.soldQty || 0) * row.price;
+        const retAmt = (row.retQty || 0) * row.price;
+        const itemDisc = Number(row.discount || 0);
+        const lineNet = soldAmt - retAmt - itemDisc;
+
         return `
-          <div class="py-2.5 px-2 grid grid-cols-12 items-center gap-1.5 text-xs hover:bg-slate-50">
+          <div class="py-2.5 px-2 grid grid-cols-12 items-center gap-1.5 hover:bg-slate-50/80 transition">
             <div class="col-span-5 min-w-0">
-              <p class="font-extrabold text-slate-800 truncate">${item.name}</p>
-              <div class="flex items-center gap-1.5 mt-0.5">
-                <span class="text-[10px] text-slate-500 mono">@Rs.${item.price.toFixed(2)}</span>
-                <span class="text-[10px] text-amber-700 font-semibold">Disc:</span>
-                <input type="number" min="0" step="0.01" value="${item.itemDisc || ''}" placeholder="0" onchange="setItemDiscDirect(${item.id}, this.value)" class="w-14 px-1 py-0.2 border border-amber-300 rounded text-[10px] mono text-right bg-amber-50/50" />
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="removeFromCart(${row.id})" class="text-slate-300 hover:text-rose-600 text-xs shrink-0" title="Remove">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+                <p class="font-bold text-xs sm:text-sm text-slate-900 truncate">${row.name}</p>
+              </div>
+              <div class="flex items-center gap-2 pl-4 mt-1 flex-wrap">
+                <span class="text-[10px] text-slate-500 mono">@ ${row.price}</span>
+                <div class="flex items-center gap-1 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5">
+                  <span class="text-[9px] font-bold text-amber-800">Disc Rs.</span>
+                  <input 
+                    type="number" 
+                    min="0" 
+                    step="0.01" 
+                    value="${row.discount || ''}" 
+                    placeholder="0"
+                    oninput="updateCartItemDiscount(${row.id}, this.value)"
+                    class="w-14 text-[11px] font-bold mono text-right bg-transparent focus:outline-none text-amber-900"
+                  />
+                </div>
               </div>
             </div>
-            <div class="col-span-2 flex items-center justify-center gap-0.5">
-              <button type="button" onclick="changeSoldQty(${item.id}, -1)" class="w-5 h-6 rounded bg-slate-200 hover:bg-slate-300 font-bold">-</button>
-              <input type="number" min="0" value="${item.soldQty}" onchange="setSoldQtyDirect(${item.id}, this.value)" class="w-9 text-center font-extrabold mono text-emerald-700 bg-emerald-50 border border-emerald-200 rounded py-0.5 text-[11px]" />
-              <button type="button" onclick="changeSoldQty(${item.id}, 1)" class="w-5 h-6 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold">+</button>
+
+            <div class="col-span-2 flex items-center justify-center gap-1">
+              <button type="button" onclick="stepCartSold(${row.id}, -1)" class="w-5 h-6 rounded bg-slate-200 hover:bg-slate-300 text-xs font-bold flex items-center justify-center">-</button>
+              <input 
+                type="number" 
+                min="0" 
+                value="${row.soldQty}" 
+                onchange="updateCartSold(${row.id}, this.value)"
+                class="w-10 text-center text-xs sm:text-sm font-extrabold mono border border-emerald-300 bg-emerald-50/60 rounded py-0.5 text-emerald-800"
+              />
+              <button type="button" onclick="stepCartSold(${row.id}, 1)" class="w-5 h-6 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-center">+</button>
             </div>
-            <div class="col-span-2 flex items-center justify-center gap-0.5">
-              <button type="button" onclick="changeReturnQty(${item.id}, -1)" class="w-5 h-6 rounded bg-slate-200 hover:bg-slate-300 font-bold">-</button>
-              <input type="number" min="0" value="${item.returnQty}" onchange="setReturnQtyDirect(${item.id}, this.value)" class="w-9 text-center font-extrabold mono text-rose-700 bg-rose-50 border border-rose-200 rounded py-0.5 text-[11px]" />
-              <button type="button" onclick="changeReturnQty(${item.id}, 1)" class="w-5 h-6 rounded bg-rose-600 hover:bg-rose-700 text-white font-bold">+</button>
+
+            <div class="col-span-2 flex items-center justify-center gap-1">
+              <button type="button" onclick="stepCartReturn(${row.id}, -1)" class="w-5 h-6 rounded bg-slate-200 hover:bg-slate-300 text-xs font-bold flex items-center justify-center">-</button>
+              <input 
+                type="number" 
+                min="0" 
+                value="${row.retQty}" 
+                onchange="updateCartReturn(${row.id}, this.value)"
+                class="w-10 text-center text-xs sm:text-sm font-extrabold mono border border-rose-300 bg-rose-50/60 rounded py-0.5 text-rose-700"
+              />
+              <button type="button" onclick="stepCartReturn(${row.id}, 1)" class="w-5 h-6 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold flex items-center justify-center">+</button>
             </div>
-            <div class="col-span-3 text-right pr-1 font-extrabold mono ${lineNet >= 0 ? 'text-slate-900' : 'text-rose-600'}">${formatMoney(lineNet)}</div>
+
+            <div class="col-span-3 text-right pr-1">
+              <span class="font-extrabold text-xs sm:text-sm mono ${lineNet < 0 ? 'text-rose-600' : 'text-slate-900'}">${formatMoney(lineNet)}</span>
+            </div>
           </div>
         `;
       }).join('');
+
       updateBillTotals();
     }
 
-    function updateBillTotals() {
-      let grossSold = 0, totalReturn = 0, itemDiscTotal = 0;
-      cart.forEach(item => {
-        grossSold += Number(item.soldQty || 0) * Number(item.price || 0);
-        totalReturn += Number(item.returnQty || 0) * Number(item.price || 0);
-        itemDiscTotal += Number(item.itemDisc || 0);
-      });
-      const afterItemAndReturn = Math.max(0, grossSold - totalReturn - itemDiscTotal);
-      const discType = document.getElementById('discount-type').value;
-      const discInputVal = Math.max(0, parseFloat(document.getElementById('discount-input').value || 0) || 0);
-      const billDiscountAmount = discType === 'PCT' ? (afterItemAndReturn * discInputVal) / 100 : Math.min(afterItemAndReturn, discInputVal);
-      const totalDiscount = itemDiscTotal + billDiscountAmount;
-      const netTotal = Math.max(0, grossSold - totalReturn - totalDiscount);
+    function calculateBillSummary() {
+      let grossSold = 0;
+      let totalReturn = 0;
+      let itemDiscTotal = 0;
 
-      document.getElementById('gross-sold-val').textContent = formatMoney(grossSold);
-      document.getElementById('return-val').textContent = formatMoney(totalReturn);
-      document.getElementById('item-disc-total-val').textContent = formatMoney(itemDiscTotal);
-      document.getElementById('discount-val').textContent = `- ${formatMoney(billDiscountAmount)}`;
-      document.getElementById('net-total').textContent = formatMoney(netTotal);
-      return { grossSold, totalReturn, itemDiscTotal, billDiscountAmount, totalDiscount, netTotal };
+      cart.forEach(row => {
+        grossSold += (Number(row.soldQty) || 0) * Number(row.price || 0);
+        totalReturn += (Number(row.retQty) || 0) * Number(row.price || 0);
+        itemDiscTotal += Number(row.discount || 0);
+      });
+
+      const afterReturnAndItemDisc = Math.max(0, grossSold - totalReturn - itemDiscTotal);
+      const discType = document.getElementById('discount-type').value;
+      const discInputVal = Math.max(0, parseFloat(document.getElementById('discount-input').value) || 0);
+
+      let billDiscountAmount = 0;
+      if (discType === 'PCT') {
+        billDiscountAmount = (afterReturnAndItemDisc * Math.min(100, discInputVal)) / 100;
+      } else {
+        billDiscountAmount = Math.min(afterReturnAndItemDisc, discInputVal);
+      }
+
+      const totalDiscount = itemDiscTotal + billDiscountAmount;
+      const netBill = grossSold - totalReturn - totalDiscount;
+
+      return {
+        grossSold,
+        totalReturn,
+        itemDiscTotal,
+        billDiscountAmount,
+        totalDiscount,
+        netBill
+      };
+    }
+
+    function updateBillTotals() {
+      const s = calculateBillSummary();
+      document.getElementById('gross-sold-val').textContent = formatMoney(s.grossSold);
+      document.getElementById('return-val').textContent = formatMoney(s.totalReturn);
+      document.getElementById('item-disc-total-val').textContent = formatMoney(s.itemDiscTotal);
+      document.getElementById('discount-val').textContent = '- ' + formatMoney(s.billDiscountAmount);
+      document.getElementById('net-total').textContent = formatMoney(s.netBill);
     }
 
     function clearCurrentBill() {
@@ -1764,385 +1959,622 @@
       document.getElementById('customer-name').value = '';
       document.getElementById('route-name').value = '';
       document.getElementById('discount-input').value = '';
+      document.getElementById('discount-type').value = 'RS';
+      document.getElementById('payment-type').value = 'CASH';
       document.getElementById('bill-number').value = generateNextBillNumber();
       renderCart();
       renderProducts();
     }
-    function cancelEditBill() { clearCurrentBill(); }
+
+    function cancelEditBill() {
+      clearCurrentBill();
+    }
+
+    function editSavedBill(billId) {
+      const bill = completedBills.find(b => String(b.id) === String(billId));
+      if (!bill) return;
+
+      closeBillsHistoryModal();
+      editingBillId = bill.id;
+      document.getElementById('editing-bill-banner').classList.remove('hidden');
+      document.getElementById('editing-bill-label').textContent = bill.billNo || bill.id;
+      document.getElementById('finish-bill-btn-text').textContent = 'සංස්කරණය කළ බිල Save කරන්න';
+
+      document.getElementById('bill-number').value = bill.billNo || '';
+      document.getElementById('customer-name').value = bill.shopName || '';
+      document.getElementById('route-name').value = bill.routeName || '';
+      document.getElementById('payment-type').value = bill.payType || 'CASH';
+      document.getElementById('discount-type').value = 'RS';
+      document.getElementById('discount-input').value = Number(bill.billDiscountAmount || 0) > 0 ? Number(bill.billDiscountAmount) : '';
+
+      cart = (bill.items || []).map(ci => ({
+        id: ci.id,
+        code: ci.code || '',
+        name: ci.name,
+        cost: Number(ci.cost || 0),
+        price: Number(ci.price || 0),
+        soldQty: Number(ci.soldQty || 0),
+        retQty: Number(ci.retQty || 0),
+        discount: Number(ci.discount || 0)
+      }));
+
+      renderCart();
+      renderProducts();
+    }
+
+    function deleteSavedBill(billId) {
+      const idx = completedBills.findIndex(b => String(b.id) === String(billId));
+      if (idx === -1) return;
+      const bill = completedBills[idx];
+      if (!confirm(`"${bill.billNo}" බිල්පත මකා දැමීමට අවශ්‍යද?`)) return;
+
+      (bill.items || []).forEach(ci => {
+        const prod = items.find(p => p.id === ci.id);
+        if (prod) {
+          const delta = (Number(ci.soldQty) || 0) - (Number(ci.retQty) || 0);
+          prod.stock = Math.max(0, Number(prod.stock || 0) + delta);
+        }
+      });
+
+      completedBills.splice(idx, 1);
+      saveJSON(STORAGE_KEYS.BILLS, completedBills);
+      saveJSON(STORAGE_KEYS.ITEMS, items);
+      updateHeaderCounts();
+      renderProducts();
+      openBillsHistoryModal();
+    }
 
     async function finishCurrentBill() {
-      if (!cart.length) { alert('කරුණාකර බිල්පතට අවම වශයෙන් එක් item එකක්වත් ඇතුළත් කරන්න.'); return; }
+      if (cart.length === 0) {
+        alert('කරුණාකර බිල්පතට අවම වශයෙන් එක් Item එකක්වත් ඇතුළත් කරන්න.');
+        return;
+      }
+
       const billNo = (document.getElementById('bill-number').value || '').trim() || generateNextBillNumber();
       const shopName = (document.getElementById('customer-name').value || '').trim() || 'Walk-in Shop';
-      const routeName = (document.getElementById('route-name').value || '').trim();
+      const routeName = (document.getElementById('route-name').value || '').trim() || '-';
       const payType = document.getElementById('payment-type').value;
-      const totals = updateBillTotals();
-      const user = getSessionUser();
-      const now = new Date();
+      const summary = calculateBillSummary();
 
       if (editingBillId !== null) {
-        const oldBill = completedBills.find(b => b.id === editingBillId);
-        if (oldBill && Array.isArray(oldBill.items)) {
-          oldBill.items.forEach(oldIt => {
-            const prod = products.find(p => p.id === oldIt.id);
-            if (prod) prod.stock = Math.max(0, Number(prod.stock || 0) + Number(oldIt.soldQty || 0) - Number(oldIt.returnQty || 0));
+        const prevIdx = completedBills.findIndex(b => String(b.id) === String(editingBillId));
+        if (prevIdx !== -1) {
+          const prevBill = completedBills[prevIdx];
+          (prevBill.items || []).forEach(ci => {
+            const prod = items.find(p => p.id === ci.id);
+            if (prod) {
+              const oldDelta = (Number(ci.soldQty) || 0) - (Number(ci.retQty) || 0);
+              prod.stock = Math.max(0, Number(prod.stock || 0) + oldDelta);
+            }
           });
         }
       }
 
-      cart.forEach(item => {
-        const prod = products.find(p => p.id === item.id);
-        if (prod) prod.stock = Math.max(0, Number(prod.stock || 0) - Number(item.soldQty || 0) + Number(item.returnQty || 0));
+      cart.forEach(ci => {
+        const prod = items.find(p => p.id === ci.id);
+        if (prod) {
+          const netQtyChange = (Number(ci.soldQty) || 0) - (Number(ci.retQty) || 0);
+          prod.stock = Math.max(0, Number(prod.stock || 0) - netQtyChange);
+        }
       });
-      saveProducts(products);
 
+      const now = new Date();
       const billRecord = {
         id: editingBillId !== null ? editingBillId : Date.now(),
-        billNo, shopName, routeName, payType,
-        date: now.toLocaleDateString(), time: now.toLocaleTimeString(),
-        grossSold: totals.grossSold, totalReturn: totals.totalReturn,
-        itemDiscTotal: totals.itemDiscTotal, billDiscountAmount: totals.billDiscountAmount,
-        discountAmount: totals.totalDiscount, netBill: totals.netTotal,
-        enteredBy: user ? `${user.fname} ${user.lname}`.trim() : 'Admin',
+        date: now.toLocaleDateString('en-GB'),
+        time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        billNo,
+        shopName,
+        routeName,
+        payType,
+        grossSold: summary.grossSold,
+        totalReturn: summary.totalReturn,
+        itemDiscTotal: summary.itemDiscTotal,
+        billDiscountAmount: summary.billDiscountAmount,
+        discountAmount: summary.totalDiscount,
+        netBill: summary.netBill,
+        enteredBy: getUserFullName(currentUser),
         items: cart.map(c => ({ ...c }))
       };
 
       if (editingBillId !== null) {
-        const idx = completedBills.findIndex(b => b.id === editingBillId);
-        if (idx !== -1) completedBills[idx] = billRecord;
-        else completedBills.unshift(billRecord);
+        const prevIdx = completedBills.findIndex(b => String(b.id) === String(editingBillId));
+        if (prevIdx !== -1) {
+          completedBills[prevIdx] = billRecord;
+        } else {
+          completedBills.unshift(billRecord);
+        }
+        editingBillId = null;
+        document.getElementById('editing-bill-banner').classList.add('hidden');
+        document.getElementById('finish-bill-btn-text').textContent = 'බිල ඇතුළත් කර අවසන්';
       } else {
         completedBills.unshift(billRecord);
       }
-      saveBills(completedBills);
-      pushPayloadToSheet({ type: 'BILL', bill: billRecord });
 
-      editingBillId = null;
-      document.getElementById('editing-bill-banner').classList.add('hidden');
-      document.getElementById('finish-bill-btn-text').textContent = 'බිල ඇතුළත් කර අවසන්';
-      showBillReceiptModal(billRecord);
+      saveJSON(STORAGE_KEYS.BILLS, completedBills);
+      saveJSON(STORAGE_KEYS.ITEMS, items);
+      updateHeaderCounts();
       renderProducts();
+
+      if (sheetConfig && sheetConfig.webAppUrl) {
+        pushPayloadToGoogleSheet({
+          type: 'BILL',
+          bill: billRecord
+        });
+      }
+
+      showReceiptModal(billRecord);
     }
 
-    function showBillReceiptModal(bill) {
+    function showReceiptModal(bill) {
       document.getElementById('done-bill-no').textContent = bill.billNo;
       document.getElementById('done-bill-time').textContent = `${bill.date} ${bill.time}`;
-      document.getElementById('done-shop').textContent = bill.shopName + (bill.routeName ? ` (${bill.routeName})` : '');
+      document.getElementById('done-shop').textContent = `${bill.shopName} (${bill.routeName})`;
       document.getElementById('done-pay-type').textContent = bill.payType;
-      document.getElementById('done-gross').textContent = formatMoney(bill.grossSold);
-      document.getElementById('done-return').textContent = `- ${formatMoney(bill.totalReturn)}`;
-      document.getElementById('done-discount').textContent = `- ${formatMoney(bill.discountAmount)}`;
-      document.getElementById('done-net').textContent = formatMoney(bill.netBill);
 
-      document.getElementById('pos-receipt-items').innerHTML = (bill.items || []).map(it => {
-        const lineNet = Math.max(0, (it.soldQty - it.returnQty) * it.price - Number(it.itemDisc || 0));
-        return `<div class="py-1.5 grid grid-cols-12 items-center"><div class="col-span-6 font-bold truncate">${it.name}</div><div class="col-span-2 text-center mono text-emerald-700">${it.soldQty}</div><div class="col-span-2 text-center mono text-rose-600">${it.returnQty}</div><div class="col-span-2 text-right mono font-bold">${formatMoney(lineNet)}</div></div>`;
+      const itemsHtml = (bill.items || []).map(ci => {
+        const lineNet = ((ci.soldQty || 0) - (ci.retQty || 0)) * ci.price - (ci.discount || 0);
+        return `
+          <div class="py-1.5 grid grid-cols-12 items-center mono">
+            <div class="col-span-6 font-sans font-bold text-slate-800 truncate">${ci.name}</div>
+            <div class="col-span-2 text-center text-emerald-700 font-bold">${ci.soldQty || 0}</div>
+            <div class="col-span-2 text-center text-rose-600 font-bold">${ci.retQty || 0}</div>
+            <div class="col-span-2 text-right font-bold">${formatMoney(lineNet)}</div>
+          </div>
+        `;
       }).join('');
 
-      const m = document.getElementById('bill-done-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      document.getElementById('pos-receipt-items').innerHTML = itemsHtml;
+      document.getElementById('done-gross').textContent = formatMoney(bill.grossSold);
+      document.getElementById('done-return').textContent = formatMoney(bill.totalReturn);
+      document.getElementById('done-discount').textContent = formatMoney(bill.discountAmount);
+      document.getElementById('done-net').textContent = formatMoney(bill.netBill);
+
+      const modal = document.getElementById('bill-done-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
     function startNextBill() {
-      const m = document.getElementById('bill-done-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      const modal = document.getElementById('bill-done-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
       clearCurrentBill();
     }
 
     function openBillsHistoryModal() {
       const listEl = document.getElementById('bills-history-list');
-      if (!completedBills.length) {
-        listEl.innerHTML = `<p class="text-center py-8 text-xs text-slate-400">තවම බිල්පත් ඇතුළත් කර නැත.</p>`;
+      if (completedBills.length === 0) {
+        listEl.innerHTML = `<p class="text-center text-slate-400 text-sm py-8">තවම බිල්පත් ඇතුළත් කර නොමැත.</p>`;
       } else {
         listEl.innerHTML = completedBills.map(b => `
-          <div class="py-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2"><span class="font-extrabold text-xs sm:text-sm mono text-slate-900">${b.billNo}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${b.payType === 'CREDIT' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${b.payType}</span></div>
-              <p class="text-xs font-semibold text-slate-700 mt-0.5">${b.shopName} ${b.routeName ? `• <span class="text-slate-500">${b.routeName}</span>` : ''}</p>
-              <p class="text-[10px] text-slate-400 mono">${b.date} ${b.time}</p>
+          <div class="py-3 flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-extrabold text-xs sm:text-sm text-slate-900 mono">${b.billNo}</span>
+                <span class="text-xs font-bold text-cyan-700">${b.shopName}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">${b.routeName || '-'}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded font-bold ${b.payType === 'CREDIT' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${b.payType}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mono mt-0.5">${b.date} ${b.time} • By: ${b.enteredBy || 'Staff'}</p>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="font-extrabold text-sm mono text-emerald-700 mr-1">${formatMoney(b.netBill)}</span>
-              <button type="button" onclick="viewSavedBillReceipt(${b.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs"><i class="fa-solid fa-eye"></i></button>
-              <button type="button" onclick="editSavedBill(${b.id})" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs"><i class="fa-solid fa-pen"></i></button>
-              <button type="button" onclick="deleteSavedBill(${b.id})" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs"><i class="fa-solid fa-trash"></i></button>
+            <div class="text-right shrink-0 flex items-center gap-1.5">
+              <div class="mr-1">
+                <p class="font-extrabold text-xs sm:text-sm text-emerald-700 mono">${formatMoney(b.netBill)}</p>
+                ${b.discountAmount > 0 ? `<p class="text-[10px] text-amber-700 mono">Disc: -${formatMoney(b.discountAmount)}</p>` : ''}
+              </div>
+              <button type="button" onclick='showReceiptModal(${JSON.stringify(b).replace(/'/g, "&#39;")})' title="View Receipt" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+              <button type="button" onclick="editSavedBill('${b.id}')" title="Edit Bill" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button type="button" onclick="deleteSavedBill('${b.id}')" title="Delete Bill" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold">
+                <i class="fa-solid fa-trash"></i>
+              </button>
             </div>
           </div>
         `).join('');
       }
-      const m = document.getElementById('bills-history-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-    function closeBillsHistoryModal() {
-      const m = document.getElementById('bills-history-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-    function viewSavedBillReceipt(id) {
-      const bill = completedBills.find(b => b.id === id);
-      if (!bill) return;
-      closeBillsHistoryModal();
-      showBillReceiptModal(bill);
-    }
-    function editSavedBill(id) {
-      const bill = completedBills.find(b => b.id === id);
-      if (!bill) return;
-      closeBillsHistoryModal();
-      editingBillId = bill.id;
-      cart = (bill.items || []).map(i => ({ ...i }));
-      document.getElementById('editing-bill-banner').classList.remove('hidden');
-      document.getElementById('editing-bill-label').textContent = bill.billNo;
-      document.getElementById('finish-bill-btn-text').textContent = 'වෙනස්කම් Save කරන්න';
-      document.getElementById('bill-number').value = bill.billNo;
-      document.getElementById('customer-name').value = bill.shopName || '';
-      document.getElementById('route-name').value = bill.routeName || '';
-      document.getElementById('payment-type').value = bill.payType || 'CASH';
-      document.getElementById('discount-type').value = 'RS';
-      document.getElementById('discount-input').value = bill.billDiscountAmount || '';
-      renderCart();
-      renderProducts();
-    }
-    function deleteSavedBill(id) {
-      const bill = completedBills.find(b => b.id === id);
-      if (!bill) return;
-      if (!confirm(`${bill.billNo} බිල්පත මකා දැමීමට අවශ්‍යද?`)) return;
-      if (Array.isArray(bill.items)) {
-        bill.items.forEach(it => {
-          const prod = products.find(p => p.id === it.id);
-          if (prod) prod.stock = Math.max(0, Number(prod.stock || 0) + Number(it.soldQty || 0) - Number(it.returnQty || 0));
-        });
-        saveProducts(products);
-      }
-      completedBills = completedBills.filter(b => b.id !== id);
-      saveBills(completedBills);
-      renderProducts();
-      openBillsHistoryModal();
+
+      const modal = document.getElementById('bills-history-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
-    // NEW LOAD & LOADS HISTORY
-    let loadQtyMap = {};
+    function closeBillsHistoryModal() {
+      const modal = document.getElementById('bills-history-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
     function openNewLoadModal() {
-      loadQtyMap = {};
-      document.getElementById('load-ref-input').value = generateNextLoadRef();
+      pendingLoadQty = {};
+      document.getElementById('load-ref-input').value = 'LOAD-' + String(loadHistory.length + 1).padStart(3, '0');
       document.getElementById('load-search-input').value = '';
       renderNewLoadRows();
-      const m = document.getElementById('new-load-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      const modal = document.getElementById('new-load-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
+
     function closeNewLoadModal() {
-      const m = document.getElementById('new-load-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      const modal = document.getElementById('new-load-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
+
     function renderNewLoadRows() {
-      const q = (document.getElementById('load-search-input').value || '').toLowerCase().trim();
+      const q = (document.getElementById('load-search-input').value || '').trim().toLowerCase();
       const tbody = document.getElementById('new-load-rows');
-      const filtered = products.filter(p => p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q));
-      tbody.innerHTML = filtered.map(p => {
-        const addQty = Number(loadQtyMap[p.id] || 0);
-        return `<tr><td class="p-2.5"><span class="font-bold text-slate-800">${p.name}</span> <span class="text-[10px] text-slate-400 mono">(${p.code})</span></td><td class="p-2.5 text-center mono font-bold">${p.stock}</td><td class="p-2.5 text-center"><input type="number" min="0" value="${addQty || ''}" placeholder="0" onchange="updateLoadQty(${p.id}, this.value)" class="w-20 px-2 py-1 border border-amber-300 rounded text-center font-extrabold mono text-amber-800 bg-amber-50/60" /></td><td class="p-2.5 text-center mono font-extrabold text-emerald-700">${Number(p.stock) + addQty}</td></tr>`;
+      const filtered = items.filter(i => i.name.toLowerCase().includes(q) || i.code.toLowerCase().includes(q));
+
+      tbody.innerHTML = filtered.map(item => {
+        const addQty = Number(pendingLoadQty[item.id] || 0);
+        const newStock = Number(item.stock || 0) + addQty;
+        return `
+          <tr>
+            <td class="p-2">
+              <span class="font-bold text-slate-900">${item.name}</span>
+              <span class="text-[10px] text-slate-400 mono ml-1">${item.code}</span>
+            </td>
+            <td class="p-2 text-center mono font-bold text-slate-600">${item.stock}</td>
+            <td class="p-2 text-center">
+              <input 
+                type="number" 
+                min="0" 
+                value="${addQty || ''}" 
+                placeholder="0"
+                oninput="updatePendingLoadQty(${item.id}, this.value)"
+                class="w-20 px-2 py-1 text-center font-extrabold mono border border-amber-300 bg-amber-50/50 rounded-lg"
+              />
+            </td>
+            <td class="p-2 text-center mono font-extrabold ${addQty > 0 ? 'text-emerald-700' : 'text-slate-700'}">${newStock}</td>
+          </tr>
+        `;
       }).join('');
-      updateLoadSummaryText();
+
+      updateNewLoadSummary();
     }
-    function updateLoadQty(id, val) {
-      loadQtyMap[id] = Math.max(0, parseInt(val || 0, 10) || 0);
+
+    function updatePendingLoadQty(itemId, val) {
+      pendingLoadQty[itemId] = Math.max(0, parseInt(val, 10) || 0);
       renderNewLoadRows();
     }
-    function updateLoadSummaryText() {
-      const entries = Object.entries(loadQtyMap).filter(([, q]) => q > 0);
-      const totalQty = entries.reduce((s, [, q]) => s + q, 0);
-      document.getElementById('new-load-summary').textContent = `${entries.length} items selected • Total +${totalQty} qty`;
-    }
-    function applyNewLoadToStock() {
-      const entries = Object.entries(loadQtyMap).filter(([, q]) => q > 0);
-      if (!entries.length) { alert('කරුණාකර අවම වශයෙන් එක් item එකකටවත් Load Qty ඇතුළත් කරන්න.'); return; }
-      const ref = (document.getElementById('load-ref-input').value || '').trim() || generateNextLoadRef();
-      const now = new Date();
-      const invoiceItems = [];
-      let totalQty = 0;
 
-      entries.forEach(([idStr, addQty]) => {
-        const id = Number(idStr);
-        const prod = products.find(p => p.id === id);
-        if (prod) {
-          prod.stock = Number(prod.stock || 0) + addQty;
-          totalQty += addQty;
-          invoiceItems.push({ id: prod.id, code: prod.code, name: prod.name, addedQty: addQty, newStock: prod.stock });
+    function updateNewLoadSummary() {
+      let selectedCount = 0;
+      let totalUnits = 0;
+      Object.values(pendingLoadQty).forEach(q => {
+        const n = Number(q || 0);
+        if (n > 0) {
+          selectedCount++;
+          totalUnits += n;
+        }
+      });
+      document.getElementById('new-load-summary').textContent = `${selectedCount} items selected (+${totalUnits} units)`;
+    }
+
+    function applyNewLoadToStock() {
+      const loadRef = (document.getElementById('load-ref-input').value || '').trim() || ('LOAD-' + (loadHistory.length + 1));
+      const addedEntries = [];
+
+      items.forEach(item => {
+        const addQty = Number(pendingLoadQty[item.id] || 0);
+        if (addQty > 0) {
+          const prevStock = Number(item.stock || 0);
+          item.stock = prevStock + addQty;
+          addedEntries.push({
+            id: item.id,
+            code: item.code,
+            name: item.name,
+            cost: Number(item.cost || 0),
+            prevStock,
+            addedQty: addQty,
+            newStock: item.stock
+          });
         }
       });
 
-      saveProducts(products);
-      const newLoadRecord = { id: Date.now(), ref, date: now.toLocaleDateString(), time: now.toLocaleTimeString(), totalQty, items: invoiceItems };
-      loadHistory.unshift(newLoadRecord);
-      saveLoads(loadHistory);
-      pushPayloadToSheet({ type: 'LOAD', load: newLoadRecord });
+      if (addedEntries.length === 0) {
+        alert('කරුණාකර අවම වශයෙන් එක් Item එකකටවත් Load Qty ඇතුළත් කරන්න.');
+        return;
+      }
 
-      closeNewLoadModal();
+      const now = new Date();
+      const totalUnits = addedEntries.reduce((s, e) => s + e.addedQty, 0);
+      const totalCostValue = addedEntries.reduce((s, e) => s + e.addedQty * e.cost, 0);
+
+      const loadRecord = {
+        id: Date.now(),
+        ref: loadRef,
+        date: now.toLocaleDateString('en-GB'),
+        time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        totalUnits,
+        totalCostValue,
+        enteredBy: getUserFullName(currentUser),
+        items: addedEntries
+      };
+
+      loadHistory.unshift(loadRecord);
+      saveJSON(STORAGE_KEYS.LOADS, loadHistory);
+      saveJSON(STORAGE_KEYS.ITEMS, items);
+
+      updateHeaderCounts();
       renderProducts();
-      alert(`${ref} Load එක සාර්ථකව Stock එකට එකතු විය (+${totalQty} qty).`);
+      closeNewLoadModal();
+
+      if (sheetConfig && sheetConfig.webAppUrl) {
+        pushPayloadToGoogleSheet({
+          type: 'LOAD',
+          load: loadRecord
+        });
+      }
     }
 
     function openLoadsHistoryModal() {
       const listEl = document.getElementById('loads-history-list');
       document.getElementById('load-invoice-detail').classList.add('hidden');
-      if (!loadHistory.length) {
-        listEl.innerHTML = `<p class="text-center py-8 text-xs text-slate-400">තවම Loads ඇතුළත් කර නැත.</p>`;
+
+      if (loadHistory.length === 0) {
+        listEl.innerHTML = `<p class="text-center text-slate-400 text-sm py-8">තවම Loads ඇතුළත් කර නොමැත.</p>`;
       } else {
-        listEl.innerHTML = loadHistory.map(ld => `<div onclick="showLoadInvoiceDetail(${ld.id})" class="py-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-amber-50/70 px-2 rounded-lg transition"><div><p class="font-extrabold text-xs sm:text-sm mono text-slate-900">${ld.ref}</p><p class="text-[10px] text-slate-500 mono">${ld.date} ${ld.time}</p></div><div class="text-right"><span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 mono">+${ld.totalQty} qty</span><p class="text-[10px] text-cyan-700 font-bold mt-0.5">View Items →</p></div></div>`).join('');
+        listEl.innerHTML = loadHistory.map(ld => `
+          <div onclick="showLoadInvoiceBreakdown(${ld.id})" class="py-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-amber-50/70 px-2 rounded-lg transition">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-xs sm:text-sm text-amber-800 mono">${ld.ref}</span>
+                <span class="text-xs font-bold text-slate-700">${ld.items.length} items</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mono mt-0.5">${ld.date} ${ld.time} • By: ${ld.enteredBy || 'Staff'}</p>
+            </div>
+            <div class="text-right">
+              <span class="font-extrabold text-xs sm:text-sm text-emerald-700 mono">+${ld.totalUnits} units</span>
+              <p class="text-[10px] text-slate-500 mono">${formatMoney(ld.totalCostValue)}</p>
+            </div>
+          </div>
+        `).join('');
       }
-      const m = document.getElementById('loads-history-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+
+      const modal = document.getElementById('loads-history-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
+
     function closeLoadsHistoryModal() {
-      const m = document.getElementById('loads-history-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      const modal = document.getElementById('loads-history-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
-    function showLoadInvoiceDetail(loadId) {
+
+    function showLoadInvoiceBreakdown(loadId) {
       const ld = loadHistory.find(x => x.id === loadId);
       if (!ld) return;
+
       document.getElementById('selected-load-title').textContent = `${ld.ref} (${ld.date} ${ld.time})`;
-      document.getElementById('selected-load-items').innerHTML = (ld.items || []).map(it => `<div class="py-1.5 flex items-center justify-between"><div><span class="font-bold text-slate-800">${it.name}</span> <span class="text-[10px] text-slate-400 mono">(${it.code})</span></div><div class="mono font-extrabold text-emerald-700">+${it.addedQty} <span class="text-[10px] text-slate-500 font-normal">(Stk: ${it.newStock})</span></div></div>`).join('');
+      document.getElementById('selected-load-items').innerHTML = ld.items.map(it => `
+        <div class="py-2 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold text-slate-800">${it.name} <span class="text-[10px] text-slate-400 mono">(${it.code})</span></p>
+            <p class="text-[10px] text-slate-500 mono">Stock: ${it.prevStock} → ${it.newStock}</p>
+          </div>
+          <div class="text-right mono">
+            <span class="font-extrabold text-emerald-700">+${it.addedQty}</span>
+            <p class="text-[10px] text-slate-500">${formatMoney(it.addedQty * it.cost)}</p>
+          </div>
+        </div>
+      `).join('');
+
       document.getElementById('load-invoice-detail').classList.remove('hidden');
     }
 
-    // ITEM MODAL & ANALYTICS
     function openItemModal() {
       document.getElementById('edit-item-id').value = '';
-      document.getElementById('item-modal-title').innerHTML = '<i class="fa-solid fa-box-open text-cyan-400 mr-2"></i>Add New Distributor Item';
-      document.getElementById('new-code').value = `AW-${String(products.length + 1).padStart(2, '0')}`;
-      document.getElementById('new-stock').value = '100';
+      document.getElementById('item-modal-title').innerHTML = '<i class="fa-solid fa-box-open text-cyan-400 mr-2"></i>Add New Item';
+      document.getElementById('new-code').value = 'ITM-' + String(items.length + 1).padStart(2, '0');
       document.getElementById('new-name').value = '';
       document.getElementById('new-cost').value = '';
       document.getElementById('new-price').value = '';
+      document.getElementById('new-stock').value = '50';
       updateProfitPreview();
-      const m = document.getElementById('item-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      const modal = document.getElementById('item-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
-    function openEditItemModal(id) {
-      const p = products.find(x => x.id === id);
-      if (!p) return;
-      document.getElementById('edit-item-id').value = p.id;
-      document.getElementById('item-modal-title').innerHTML = '<i class="fa-solid fa-pen text-cyan-400 mr-2"></i>Edit Distributor Item';
-      document.getElementById('new-code').value = p.code;
-      document.getElementById('new-stock').value = p.stock;
-      document.getElementById('new-name').value = p.name;
-      document.getElementById('new-cost').value = p.costPrice || 0;
-      document.getElementById('new-price').value = p.price || 0;
+
+    function openEditItemModal(itemId) {
+      const item = items.find(i => i.id === itemId);
+      if (!item) return;
+      document.getElementById('edit-item-id').value = item.id;
+      document.getElementById('item-modal-title').innerHTML = '<i class="fa-solid fa-pen text-cyan-400 mr-2"></i>Edit Item';
+      document.getElementById('new-code').value = item.code;
+      document.getElementById('new-name').value = item.name;
+      document.getElementById('new-cost').value = item.cost;
+      document.getElementById('new-price').value = item.price;
+      document.getElementById('new-stock').value = item.stock;
       updateProfitPreview();
-      const m = document.getElementById('item-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      const modal = document.getElementById('item-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
+
     function closeItemModal() {
-      const m = document.getElementById('item-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      const modal = document.getElementById('item-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
+
     function updateProfitPreview() {
-      const cost = parseFloat(document.getElementById('new-cost').value || 0) || 0;
-      const sell = parseFloat(document.getElementById('new-price').value || 0) || 0;
-      const diff = sell - cost;
+      const cost = parseFloat(document.getElementById('new-cost').value) || 0;
+      const price = parseFloat(document.getElementById('new-price').value) || 0;
+      const margin = price - cost;
       const el = document.getElementById('preview-profit-val');
-      el.textContent = formatMoney(diff);
-      el.className = `font-extrabold mono ${diff >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+      el.textContent = formatMoney(margin);
+      el.className = `font-extrabold mono ${margin >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
     }
-    function saveItemForm(event) {
-      event.preventDefault();
+
+    function saveItemForm(e) {
+      e.preventDefault();
       const editId = document.getElementById('edit-item-id').value;
       const code = document.getElementById('new-code').value.trim();
-      const stock = Math.max(0, parseInt(document.getElementById('new-stock').value || 0, 10) || 0);
       const name = document.getElementById('new-name').value.trim();
-      const costPrice = Math.max(0, parseFloat(document.getElementById('new-cost').value || 0) || 0);
-      const price = Math.max(0, parseFloat(document.getElementById('new-price').value || 0) || 0);
+      const cost = Math.max(0, parseFloat(document.getElementById('new-cost').value) || 0);
+      const price = Math.max(0, parseFloat(document.getElementById('new-price').value) || 0);
+      const stock = Math.max(0, parseInt(document.getElementById('new-stock').value, 10) || 0);
 
       if (editId) {
-        const idx = products.findIndex(x => String(x.id) === String(editId));
-        if (idx !== -1) products[idx] = { ...products[idx], code, stock, name, costPrice, price };
+        const idx = items.findIndex(i => String(i.id) === String(editId));
+        if (idx !== -1) {
+          items[idx] = { ...items[idx], code, name, cost, price, stock };
+        }
       } else {
-        const palettes = [
-          { color: 'from-pink-500 to-rose-500', icon: 'fa-box' },
-          { color: 'from-cyan-500 to-blue-600', icon: 'fa-cube' },
-          { color: 'from-emerald-500 to-teal-600', icon: 'fa-cubes' },
-          { color: 'from-amber-500 to-orange-500', icon: 'fa-cookie-bite' }
-        ];
-        const pal = palettes[products.length % palettes.length];
-        products.push({ id: Date.now(), code, name, costPrice, price, stock, color: pal.color, icon: pal.icon });
+        items.push({
+          id: Date.now(),
+          code,
+          name,
+          cost,
+          price,
+          stock
+        });
       }
-      saveProducts(products);
-      closeItemModal();
+
+      saveJSON(STORAGE_KEYS.ITEMS, items);
+      updateHeaderCounts();
       renderProducts();
-      renderCart();
+      closeItemModal();
     }
 
     function openAnalyticsModal() {
-      const grossSales = completedBills.reduce((s, b) => s + Number(b.grossSold || 0), 0);
-      const totalReturns = completedBills.reduce((s, b) => s + Number(b.totalReturn || 0), 0);
-      const totalDiscounts = completedBills.reduce((s, b) => s + Number(b.discountAmount || 0), 0);
-      const netSales = completedBills.reduce((s, b) => s + Number(b.netBill || 0), 0);
-      const returnRate = grossSales > 0 ? ((totalReturns / grossSales) * 100).toFixed(1) : '0.0';
+      let totalGross = 0;
+      let totalReturns = 0;
+      let totalDiscounts = 0;
+      let totalNetSales = 0;
+      let totalNetProfit = 0;
 
-      const statsMap = new Map();
-      products.forEach(p => statsMap.set(p.id, { code: p.code, name: p.name, cost: Number(p.costPrice || 0), price: Number(p.price || 0), sold: 0, ret: 0, disc: 0, profit: 0, stock: Number(p.stock || 0) }));
-      completedBills.forEach(b => {
-        (b.items || []).forEach(it => {
-          const prod = products.find(p => p.id === it.id);
-          const row = statsMap.get(it.id) || { code: prod ? prod.code : 'ITEM', name: it.name, cost: prod ? Number(prod.costPrice || 0) : 0, price: Number(it.price || 0), sold: 0, ret: 0, disc: 0, profit: 0, stock: prod ? Number(prod.stock || 0) : 0 };
-          const sQty = Number(it.soldQty || 0);
-          const rQty = Number(it.returnQty || 0);
-          const dAmt = Number(it.itemDisc || 0);
-          row.sold += sQty;
-          row.ret += rQty;
-          row.disc += dAmt;
-          row.profit += ((sQty - rQty) * (Number(it.price || 0) - row.cost)) - dAmt;
-          statsMap.set(it.id, row);
-        });
+      const itemStats = {};
+      items.forEach(it => {
+        itemStats[it.id] = {
+          id: it.id,
+          code: it.code,
+          name: it.name,
+          cost: Number(it.cost || 0),
+          price: Number(it.price || 0),
+          stock: Number(it.stock || 0),
+          soldQty: 0,
+          retQty: 0,
+          discAmt: 0,
+          profit: 0
+        };
       });
 
-      const statsArr = Array.from(statsMap.values());
-      const netProfit = statsArr.reduce((s, r) => s + r.profit, 0) - completedBills.reduce((s, b) => s + Number(b.billDiscountAmount || 0), 0);
+      completedBills.forEach(bill => {
+        totalGross += Number(bill.grossSold || 0);
+        totalReturns += Number(bill.totalReturn || 0);
+        totalDiscounts += Number(bill.discountAmount || 0);
+        totalNetSales += Number(bill.netBill || 0);
+
+        let billItemProfit = 0;
+        (bill.items || []).forEach(ci => {
+          if (!itemStats[ci.id]) {
+            itemStats[ci.id] = {
+              id: ci.id,
+              code: ci.code || 'ITM',
+              name: ci.name,
+              cost: Number(ci.cost || 0),
+              price: Number(ci.price || 0),
+              stock: 0,
+              soldQty: 0,
+              retQty: 0,
+              discAmt: 0,
+              profit: 0
+            };
+          }
+          const sQty = Number(ci.soldQty || 0);
+          const rQty = Number(ci.retQty || 0);
+          const netQty = sQty - rQty;
+          const unitCost = Number(ci.cost || 0);
+          const unitPrice = Number(ci.price || 0);
+          const iDisc = Number(ci.discount || 0);
+
+          const lineProfit = netQty * (unitPrice - unitCost) - iDisc;
+          itemStats[ci.id].soldQty += sQty;
+          itemStats[ci.id].retQty += rQty;
+          itemStats[ci.id].discAmt += iDisc;
+          itemStats[ci.id].profit += lineProfit;
+          billItemProfit += lineProfit;
+        });
+
+        totalNetProfit += billItemProfit - Number(bill.billDiscountAmount || 0);
+      });
+
+      const returnRate = totalGross > 0 ? (totalReturns / totalGross) * 100 : 0;
 
       document.getElementById('kpi-bills').textContent = completedBills.length;
-      document.getElementById('kpi-net-sales').textContent = formatMoney(netSales);
-      document.getElementById('kpi-net-profit').textContent = formatMoney(netProfit);
+      document.getElementById('kpi-net-sales').textContent = formatMoney(totalNetSales);
+      document.getElementById('kpi-net-profit').textContent = formatMoney(totalNetProfit);
       document.getElementById('kpi-discounts').textContent = formatMoney(totalDiscounts);
       document.getElementById('kpi-returns').textContent = formatMoney(totalReturns);
-      document.getElementById('kpi-return-rate').textContent = `${returnRate}%`;
+      document.getElementById('kpi-return-rate').textContent = returnRate.toFixed(1) + '%';
 
-      const topSold = [...statsArr].sort((a, b) => b.sold - a.sold).slice(0, 5);
-      const topRet = [...statsArr].sort((a, b) => b.ret - a.ret).slice(0, 5);
+      const allStats = Object.values(itemStats);
 
-      document.getElementById('top-sold-list').innerHTML = topSold.map(r => `<div class="py-1.5 flex justify-between"><span class="font-bold text-slate-700">${r.name}</span><span class="mono font-extrabold text-emerald-700">${r.sold} sold</span></div>`).join('');
-      document.getElementById('top-return-list').innerHTML = topRet.map(r => `<div class="py-1.5 flex justify-between"><span class="font-bold text-slate-700">${r.name}</span><span class="mono font-extrabold text-rose-600">${r.ret} ret</span></div>`).join('');
-      document.getElementById('load-history-list').innerHTML = loadHistory.length ? loadHistory.slice(0, 5).map(ld => `<div class="py-1.5 flex justify-between"><span class="font-bold mono text-slate-700">${ld.ref}</span><span class="mono font-extrabold text-amber-700">+${ld.totalQty} qty</span></div>`).join('') : `<p class="py-4 text-slate-400 text-center">No loads yet</p>`;
-      document.getElementById('item-analytics-body').innerHTML = statsArr.map(r => `<tr><td class="p-2.5 mono font-bold">${r.code}</td><td class="p-2.5 font-bold">${r.name}</td><td class="p-2.5 text-right mono">${r.cost} / ${r.price}</td><td class="p-2.5 text-center mono font-bold text-emerald-700">${r.sold}</td><td class="p-2.5 text-center mono font-bold text-rose-600">${r.ret}</td><td class="p-2.5 text-right mono text-amber-700">${formatMoney(r.disc)}</td><td class="p-2.5 text-right mono font-extrabold ${r.profit >= 0 ? 'text-cyan-700' : 'text-rose-600'}">${formatMoney(r.profit)}</td><td class="p-2.5 text-center mono font-bold">${r.stock}</td></tr>`).join('');
+      const topSold = [...allStats].sort((a, b) => b.soldQty - a.soldQty).slice(0, 5);
+      document.getElementById('top-sold-list').innerHTML = topSold.map(s => `
+        <div class="py-1.5 flex justify-between items-center">
+          <span class="font-semibold text-slate-800 truncate pr-2">${s.name}</span>
+          <span class="font-extrabold mono text-emerald-700 shrink-0">${s.soldQty} sold</span>
+        </div>
+      `).join('');
 
-      const m = document.getElementById('analytics-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      const topRet = [...allStats].sort((a, b) => b.retQty - a.retQty).slice(0, 5);
+      document.getElementById('top-return-list').innerHTML = topRet.map(s => `
+        <div class="py-1.5 flex justify-between items-center">
+          <span class="font-semibold text-slate-800 truncate pr-2">${s.name}</span>
+          <span class="font-extrabold mono text-rose-600 shrink-0">${s.retQty} ret</span>
+        </div>
+      `).join('');
+
+      document.getElementById('load-history-list').innerHTML = loadHistory.length === 0
+        ? `<p class="text-slate-400 py-4 text-center">No loads recorded yet.</p>`
+        : loadHistory.slice(0, 5).map(ld => `
+            <div class="py-1.5 flex justify-between items-center">
+              <span class="font-bold mono text-amber-800">${ld.ref}</span>
+              <span class="font-extrabold mono text-slate-700">+${ld.totalUnits} units</span>
+            </div>
+          `).join('');
+
+      document.getElementById('item-analytics-body').innerHTML = allStats.map(s => `
+        <tr>
+          <td class="p-2.5 mono text-slate-500">${s.code}</td>
+          <td class="p-2.5 font-bold text-slate-900">${s.name}</td>
+          <td class="p-2.5 text-right mono text-slate-600">${s.cost} / <span class="text-emerald-700 font-bold">${s.price}</span></td>
+          <td class="p-2.5 text-center mono font-bold text-emerald-700">${s.soldQty}</td>
+          <td class="p-2.5 text-center mono font-bold text-rose-600">${s.retQty}</td>
+          <td class="p-2.5 text-right mono text-amber-700">${formatMoney(s.discAmt)}</td>
+          <td class="p-2.5 text-right mono font-extrabold ${s.profit >= 0 ? 'text-cyan-700' : 'text-rose-600'}">${formatMoney(s.profit)}</td>
+          <td class="p-2.5 text-center mono font-bold ${s.stock <= 10 ? 'text-rose-600' : 'text-slate-800'}">${s.stock}</td>
+        </tr>
+      `).join('');
+
+      const modal = document.getElementById('analytics-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
+
     function closeAnalyticsModal() {
-      const m = document.getElementById('analytics-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      const modal = document.getElementById('analytics-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
-    // INIT
-    (function initApp() {
-      document.getElementById('bill-number').value = generateNextBillNumber();
-      refreshSheetStatusUI();
-      renderProducts();
-      renderCart();
-      const sessionUser = getSessionUser();
-      if (sessionUser) applyAuthenticatedUI(sessionUser);
-      else document.getElementById('login-overlay').classList.remove('hidden');
-    })();
+    document.getElementById('bill-number').value = generateNextBillNumber();
+    updateUserUI();
+    updateHeaderCounts();
+    setViewMode(viewMode);
+    renderCart();
+    if (currentUser && sheetConfig.webAppUrl) {
+      pullFromGoogleSheet(true);
+    }
   </script>
 </body>
 </html>

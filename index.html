@@ -36,6 +36,17 @@
       position: relative;
       overflow: hidden;
     }
+    .items-watermark-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.14;
+      pointer-events: none;
+      z-index: 0;
+      filter: saturate(1.1) contrast(1.05);
+    }
     @media print {
       body * {
         visibility: hidden;
@@ -187,6 +198,12 @@
     </div>
 
     <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      <!-- Company Website Button -->
+      <a href="https://miyuruwitharana.github.io/New-Anura-Stores/" target="_blank" rel="noopener noreferrer" class="bg-slate-800 hover:bg-slate-700 border border-cyan-500/50 text-cyan-300 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-globe"></i>
+        <span>Website</span>
+      </a>
+
       <!-- New Load Button -->
       <button onclick="openNewLoadModal()" class="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shadow-lg shadow-amber-600/20">
         <i class="fa-solid fa-truck-ramp-box"></i>
@@ -424,9 +441,15 @@
   <!-- MAIN WORKSPACE -->
   <div id="workspace-grid" class="flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden pb-28 md:pb-0 min-h-0">
 
-    <!-- LEFT PANEL: ITEM SELECTOR -->
-    <div id="left-items-panel" class="w-full md:w-[50%] flex flex-col bg-slate-100/80 border-b md:border-b-0 md:border-r border-slate-300 md:h-full min-h-0 overflow-hidden">
-      <div class="p-3 sm:p-3.5 bg-white border-b border-slate-200 flex items-center gap-2.5 sm:gap-3 shadow-2xs shrink-0">
+    <!-- LEFT PANEL: ITEM SELECTOR WITH WATERMARK VIDEO BACKGROUND -->
+    <div id="left-items-panel" class="relative w-full md:w-[50%] flex flex-col bg-slate-100/80 border-b md:border-b-0 md:border-r border-slate-300 md:h-full min-h-0 overflow-hidden">
+      
+      <!-- Watermark Video Layer -->
+      <video autoplay loop muted playsinline class="items-watermark-video">
+        <source src="video_1.mp4" type="video/mp4" />
+      </video>
+
+      <div class="relative z-10 p-3 sm:p-3.5 bg-white/95 backdrop-blur-xs border-b border-slate-200 flex items-center gap-2.5 sm:gap-3 shadow-2xs shrink-0">
         <div class="relative flex-1">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400"></i>
           <input 
@@ -448,7 +471,7 @@
         </div>
       </div>
 
-      <div id="product-container" class="flex-1 md:overflow-y-auto p-3 sm:p-4 min-h-0"></div>
+      <div id="product-container" class="relative z-10 flex-1 md:overflow-y-auto p-3 sm:p-4 min-h-0"></div>
     </div>
 
     <!-- RIGHT PANEL: COMPLETE CURRENT BILL ENTRY WORKSPACE -->
@@ -1265,7 +1288,7 @@
 
       if (viewMode === 'list') {
         let html = `
-          <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
+          <div class="bg-white/95 backdrop-blur-xs rounded-xl shadow-xs border border-slate-200 overflow-hidden">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-800 text-white text-xs uppercase">
@@ -1280,7 +1303,7 @@
 
         filtered.forEach(p => {
           html += `
-            <tr onclick="addItemToBill(${p.id})" class="hover:bg-cyan-50 cursor-pointer transition">
+            <tr onclick="addItemToBill(${p.id})" class="hover:bg-cyan-50/90 cursor-pointer transition">
               <td class="py-2 px-3 flex items-center gap-2.5">
                 ${getListThumbnail(p)}
                 <div>
@@ -1313,13 +1336,13 @@
         let html = `<div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3">`;
         filtered.forEach(p => {
           const inCart = currentBillItems.find(i => i.id === p.id);
-          const activeRing = inCart ? 'ring-2 ring-cyan-500 border-cyan-500 bg-cyan-50/20' : 'border-slate-200/90 bg-white';
+          const activeRing = inCart ? 'ring-2 ring-cyan-500 border-cyan-500 bg-cyan-50/40' : 'border-slate-200/90 bg-white/95';
           const selectedBadge = inCart 
             ? `<span class="absolute bottom-1.5 right-1.5 z-20 bg-cyan-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-md mono">In Bill: ${inCart.soldQty}</span>` 
             : '';
 
           html += `
-            <div onclick="addItemToBill(${p.id})" class="${activeRing} rounded-2xl border shadow-xs hover:shadow-lg hover:-translate-y-0.5 hover:border-cyan-400 cursor-pointer transition-all duration-200 overflow-hidden flex flex-col justify-between group relative">
+            <div onclick="addItemToBill(${p.id})" class="${activeRing} backdrop-blur-2xs rounded-2xl border shadow-xs hover:shadow-lg hover:-translate-y-0.5 hover:border-cyan-400 cursor-pointer transition-all duration-200 overflow-hidden flex flex-col justify-between group relative">
               
               <div class="relative border-b border-slate-100">
                 ${selectedBadge}

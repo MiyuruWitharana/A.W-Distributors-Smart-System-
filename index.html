@@ -204,6 +204,13 @@
         <span>Website</span>
       </a>
 
+      <!-- Google Sheet Sync & Setup Button -->
+      <button onclick="openSheetModal()" class="bg-slate-800 hover:bg-slate-700 border border-emerald-500/60 text-emerald-300 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-file-excel"></i>
+        <span>Sheet</span>
+        <span id="sheet-status-dot" class="w-2 h-2 rounded-full bg-rose-500"></span>
+      </button>
+
       <!-- New Load Button -->
       <button onclick="openNewLoadModal()" class="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shadow-lg shadow-amber-600/20">
         <i class="fa-solid fa-truck-ramp-box"></i>
@@ -241,6 +248,61 @@
       </div>
     </div>
   </header>
+
+  <!-- GOOGLE SHEET INTEGRATION & REPORT MODAL -->
+  <div id="sheet-modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-3 sm:p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 bg-slate-900 text-white flex justify-between items-center">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-table text-emerald-400 text-lg"></i>
+          <div>
+            <h3 class="font-bold text-sm sm:text-base">Google Sheet Cloud Backup & Reports</h3>
+            <p class="text-[11px] text-slate-400">Bills, Items Report සහ Loads ස්වයංක්‍රීයව Sheet එකට යවන්න</p>
+          </div>
+        </div>
+        <button onclick="closeSheetModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <div class="p-5 space-y-4 text-sm overflow-y-auto">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 space-y-1">
+          <p class="font-extrabold"><i class="fa-solid fa-circle-info mr-1"></i> Google Sheet එක සම්බන්ධ කරන ආකාරය:</p>
+          <p>1. Google Sheet එකේ <b>Extensions → Apps Script</b> වෙත ගොස් Web App URL එක සාදන්න.</p>
+          <p>2. එම URL එක පහළින් paste කර <b>Save Link</b> ඔබන්න.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Google Apps Script Web App URL *</label>
+          <input type="url" id="google-sheet-url-input" placeholder="https://script.google.com/macros/s/....../exec" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Google Sheet View Link (Optional - ඉක්මනින් Sheet එක Open කිරීමට)</label>
+          <input type="url" id="google-sheet-view-input" placeholder="https://docs.google.com/spreadsheets/d/....../edit" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs mono focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        </div>
+
+        <p id="sheet-sync-msg" class="text-xs font-bold text-slate-600 hidden"></p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="saveGoogleSheetConfig()" class="py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Save Link</span>
+          </button>
+
+          <button type="button" onclick="syncAllToGoogleSheet()" class="py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Sync All Data Now</span>
+          </button>
+        </div>
+
+        <div id="open-sheet-link-wrap" class="hidden pt-2 border-t border-slate-200">
+          <a id="open-sheet-anchor" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-emerald-300 font-extrabold rounded-xl text-xs flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>Google Sheet එක Open කර Reports බලන්න</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- VIEW & EDIT PROFILE MODAL -->
   <div id="user-menu-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-xs">
@@ -390,15 +452,15 @@
     </div>
   </div>
 
-  <!-- BILLS HISTORY LIST MODAL -->
+  <!-- BILLS HISTORY LIST MODAL (WITH EDIT & DELETE) -->
   <div id="bills-history-modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-3 sm:p-4 backdrop-blur-xs">
-    <div class="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
       <div class="px-5 py-4 bg-slate-900 text-white flex justify-between items-center">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-receipt text-emerald-400 text-lg"></i>
           <div>
             <h3 class="font-bold text-sm sm:text-base">ඇතුළත් කළ බිල්පත් (Entered Bills List)</h3>
-            <p class="text-[11px] text-slate-400">ඕනෑම Bill එකක් click කර POS Receipt එක බලන්න</p>
+            <p class="text-[11px] text-slate-400">Receipt බලන්න, Bill Edit කරන්න හෝ Delete කරන්න</p>
           </div>
         </div>
         <button onclick="closeBillsHistoryModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -476,6 +538,12 @@
 
     <!-- RIGHT PANEL: COMPLETE CURRENT BILL ENTRY WORKSPACE -->
     <div id="right-bill-panel" class="w-full md:w-[50%] flex flex-col bg-white md:h-full shadow-xl min-h-0 overflow-hidden">
+      <!-- EDIT MODE BANNER -->
+      <div id="editing-bill-banner" class="hidden px-3.5 py-2 bg-amber-500 text-slate-950 text-xs font-extrabold flex items-center justify-between shrink-0">
+        <span><i class="fa-solid fa-pen-to-square mr-1.5"></i>Editing Saved Bill: <span id="editing-bill-label" class="mono underline"></span></span>
+        <button type="button" onclick="cancelEditBill()" class="px-2.5 py-0.5 rounded bg-slate-900 text-white text-[11px] font-bold hover:bg-slate-800">Cancel Edit</button>
+      </div>
+
       <div class="p-3 bg-cyan-50/70 border-b border-cyan-200 grid grid-cols-1 sm:grid-cols-3 gap-2 shrink-0">
         <div>
           <label class="block text-[10px] font-bold text-slate-600 uppercase mb-0.5">Bill Number *</label>
@@ -558,9 +626,9 @@
           <button onclick="clearCurrentBill()" class="px-3.5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-xs sm:text-sm transition">
             Clear
           </button>
-          <button onclick="finishCurrentBill()" class="flex-1 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold rounded-xl shadow-lg flex items-center justify-center gap-2 text-xs sm:text-sm transition">
+          <button id="finish-bill-btn" onclick="finishCurrentBill()" class="flex-1 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold rounded-xl shadow-lg flex items-center justify-center gap-2 text-xs sm:text-sm transition">
             <i class="fa-solid fa-check-double"></i>
-            <span>බිල ඇතුළත් කර අවසන්</span>
+            <span id="finish-bill-btn-text">බිල ඇතුළත් කර අවසන්</span>
           </button>
         </div>
       </div>
@@ -869,6 +937,9 @@
     let pendingLoadQtys = {};
     let autoBillSeq = 101;
     let loadCounter = 1;
+    let editingBillIndex = null;
+    let googleSheetScriptUrl = "";
+    let googleSheetViewUrl = "";
     let viewMode = 'card';
     let currentDeviceType = window.innerWidth < 768 ? 'mobile' : 'desktop';
 
@@ -882,7 +953,9 @@
           enteredBills,
           loadHistory,
           autoBillSeq,
-          loadCounter
+          loadCounter,
+          googleSheetScriptUrl,
+          googleSheetViewUrl
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       } catch (err) {
@@ -902,11 +975,96 @@
         if (Array.isArray(data.loadHistory)) loadHistory = data.loadHistory;
         if (typeof data.autoBillSeq === "number") autoBillSeq = data.autoBillSeq;
         if (typeof data.loadCounter === "number") loadCounter = data.loadCounter;
+        if (typeof data.googleSheetScriptUrl === "string") googleSheetScriptUrl = data.googleSheetScriptUrl;
+        if (typeof data.googleSheetViewUrl === "string") googleSheetViewUrl = data.googleSheetViewUrl;
 
         document.getElementById('bill-number').value = `BILL-${autoBillSeq}`;
       } catch (err) {
         console.warn("Data load error:", err);
       }
+    }
+
+    function syncSheetStatusUI() {
+      const dot = document.getElementById('sheet-status-dot');
+      const viewWrap = document.getElementById('open-sheet-link-wrap');
+      const anchor = document.getElementById('open-sheet-anchor');
+
+      if (googleSheetScriptUrl && googleSheetScriptUrl.trim() !== "") {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-rose-500";
+      }
+
+      if (googleSheetViewUrl && googleSheetViewUrl.trim() !== "") {
+        anchor.href = googleSheetViewUrl.trim();
+        viewWrap.classList.remove('hidden');
+      } else {
+        viewWrap.classList.add('hidden');
+      }
+    }
+
+    function openSheetModal() {
+      document.getElementById('google-sheet-url-input').value = googleSheetScriptUrl || "";
+      document.getElementById('google-sheet-view-input').value = googleSheetViewUrl || "";
+      document.getElementById('sheet-sync-msg').classList.add('hidden');
+      syncSheetStatusUI();
+      document.getElementById('sheet-modal').classList.remove('hidden');
+      document.getElementById('sheet-modal').classList.add('flex');
+    }
+
+    function closeSheetModal() {
+      document.getElementById('sheet-modal').classList.add('hidden');
+      document.getElementById('sheet-modal').classList.remove('flex');
+    }
+
+    function saveGoogleSheetConfig() {
+      googleSheetScriptUrl = document.getElementById('google-sheet-url-input').value.trim();
+      googleSheetViewUrl = document.getElementById('google-sheet-view-input').value.trim();
+      saveAllData();
+      syncSheetStatusUI();
+
+      const msgEl = document.getElementById('sheet-sync-msg');
+      msgEl.textContent = googleSheetScriptUrl
+        ? "Google Sheet Link සාර්ථකව Save කළා! දැන් හැම Bill/Load එකක්ම Sheet එකට යැවේ."
+        : "Google Sheet Link ඉවත් කළා.";
+      msgEl.className = "text-xs font-bold text-emerald-700";
+      msgEl.classList.remove('hidden');
+    }
+
+    function sendToGoogleSheet(payloadObj) {
+      if (!googleSheetScriptUrl || googleSheetScriptUrl.trim() === "") return Promise.resolve(false);
+      return fetch(googleSheetScriptUrl.trim(), {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payloadObj)
+      }).then(() => true).catch(err => {
+        console.warn("Google Sheet sync error:", err);
+        return false;
+      });
+    }
+
+    function syncAllToGoogleSheet() {
+      if (!googleSheetScriptUrl || googleSheetScriptUrl.trim() === "") {
+        alert("කරුණාකර මුලින්ම Google Apps Script Web App URL එක paste කර Save Link ඔබන්න!");
+        return;
+      }
+
+      const msgEl = document.getElementById('sheet-sync-msg');
+      msgEl.textContent = "Google Sheet එකට දත්ත යවමින් පවතී...";
+      msgEl.className = "text-xs font-bold text-cyan-700";
+      msgEl.classList.remove('hidden');
+
+      sendToGoogleSheet({
+        type: "FULL_SYNC",
+        bills: enteredBills,
+        loads: loadHistory
+      }).then(ok => {
+        msgEl.textContent = ok
+          ? `සාර්ථකයි! Bills (${enteredBills.length}) සහ Loads (${loadHistory.length}) Google Sheet එකට යැවුවා.`
+          : "Connection ගැටළුවක් ඇති වුණා. URL එක නැවත පරීක්ෂා කරන්න.";
+        msgEl.className = ok ? "text-xs font-bold text-emerald-700" : "text-xs font-bold text-rose-600";
+      });
     }
 
     function syncHeaderCounters() {
@@ -1194,15 +1352,18 @@
         };
       });
 
-      loadHistory.unshift({
+      const loadRecord = {
         loadRef,
         itemCount: entries.length,
         totalAddedQty,
+        date: new Date().toLocaleDateString(),
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         items: addedItemsList
-      });
+      };
 
+      loadHistory.unshift(loadRecord);
       saveAllData();
+      sendToGoogleSheet({ type: "LOAD", load: loadRecord });
       syncHeaderCounters();
       closeNewLoadModal();
       renderProducts();
@@ -1505,6 +1666,24 @@
       renderProducts();
     }
 
+    function setEditModeUI(billNoOrNull) {
+      const banner = document.getElementById('editing-bill-banner');
+      const label = document.getElementById('editing-bill-label');
+      const btn = document.getElementById('finish-bill-btn');
+      const btnText = document.getElementById('finish-bill-btn-text');
+
+      if (billNoOrNull) {
+        label.textContent = billNoOrNull;
+        banner.classList.remove('hidden');
+        btn.className = "flex-1 py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-extrabold rounded-xl shadow-lg flex items-center justify-center gap-2 text-xs sm:text-sm transition";
+        btnText.textContent = "බිල Update කර අවසන්";
+      } else {
+        banner.classList.add('hidden');
+        btn.className = "flex-1 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold rounded-xl shadow-lg flex items-center justify-center gap-2 text-xs sm:text-sm transition";
+        btnText.textContent = "බිල ඇතුළත් කර අවසන්";
+      }
+    }
+
     function renderCurrentBill() {
       const container = document.getElementById('cart-items-container');
 
@@ -1609,7 +1788,7 @@
 
       const totalDiscount = itemDiscTotal + billDiscountAmount;
       const netBill = subTotalAfterItemDisc - billDiscountAmount;
-      return { grossSold, totalReturn, itemDiscTotal, billDiscountAmount, totalDiscount, netBill };
+      return { grossSold, totalReturn, itemDiscTotal, billDiscountAmount, totalDiscount, netBill, discountType, rawDiscount };
     }
 
     function updateBillTotals() {
@@ -1646,6 +1825,16 @@
       document.getElementById('done-net').textContent = `Rs. ${bill.netBill.toFixed(2)}`;
     }
 
+    function restoreBillStock(bill) {
+      if (!bill || !Array.isArray(bill.items)) return;
+      bill.items.forEach(item => {
+        const prod = products.find(p => p.id === item.id);
+        if (prod) {
+          prod.stock += (item.soldQty || 0);
+        }
+      });
+    }
+
     function finishCurrentBill() {
       if (currentBillItems.length === 0) {
         alert("කරුණාකර බිල්පතට අදාළ භාණ්ඩ ඇතුළත් කරන්න! (Please add items to the bill first)");
@@ -1657,7 +1846,17 @@
       const routeName = document.getElementById('route-name').value.trim() || "Main Route";
       const payType = document.getElementById('payment-type').value;
 
-      const { grossSold, totalReturn, itemDiscTotal, billDiscountAmount, totalDiscount, netBill } = calculateBillNumbers();
+      const {
+        grossSold, totalReturn, itemDiscTotal, billDiscountAmount,
+        totalDiscount, netBill, discountType, rawDiscount
+      } = calculateBillNumbers();
+
+      const wasEditing = editingBillIndex !== null && enteredBills[editingBillIndex];
+      const existingBill = wasEditing ? enteredBills[editingBillIndex] : null;
+
+      if (wasEditing) {
+        restoreBillStock(existingBill);
+      }
 
       const itemsSnapshot = currentBillItems.map(item => {
         const prod = products.find(p => p.id === item.id);
@@ -1675,19 +1874,31 @@
         shopName,
         routeName,
         payType,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        date: existingBill ? existingBill.date : new Date().toLocaleDateString(),
+        time: existingBill ? existingBill.time : new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        enteredBy: activeUser ? `${activeUser.fname} ${activeUser.lname}` : "Staff",
         grossSold,
         totalReturn,
         itemDiscTotal,
+        billDiscountType: discountType,
+        billDiscountRaw: rawDiscount,
         billDiscountAmount,
         discountAmount: totalDiscount,
         netBill,
         items: itemsSnapshot
       };
 
-      enteredBills.push(billRecord);
-      autoBillSeq++;
+      if (wasEditing) {
+        enteredBills[editingBillIndex] = billRecord;
+        editingBillIndex = null;
+        setEditModeUI(null);
+      } else {
+        enteredBills.push(billRecord);
+        autoBillSeq++;
+      }
+
       saveAllData();
+      sendToGoogleSheet({ type: "BILL", bill: billRecord });
       syncHeaderCounters();
       renderPosReceipt(billRecord);
 
@@ -1704,14 +1915,27 @@
         listEl.innerHTML = [...enteredBills].reverse().map((b, revIdx) => {
           const actualIdx = enteredBills.length - 1 - revIdx;
           return `
-            <div onclick="viewSavedBillReceipt(${actualIdx})" class="py-3 px-2 hover:bg-cyan-50/80 cursor-pointer flex items-center justify-between gap-2 transition rounded-lg">
-              <div class="min-w-0">
+            <div class="py-3 px-2.5 hover:bg-slate-50 flex flex-wrap items-center justify-between gap-2 transition rounded-xl">
+              <div onclick="viewSavedBillReceipt(${actualIdx})" class="min-w-0 flex-1 cursor-pointer">
                 <p class="font-extrabold text-sm text-slate-900 mono">${b.billNo} <span class="font-sans font-bold text-cyan-700">• ${b.shopName}</span></p>
                 <p class="text-[11px] text-slate-500">${b.routeName} • ${b.items.length} items • ${b.payType} • ${b.time || ''}</p>
               </div>
-              <div class="text-right shrink-0">
-                <p class="font-extrabold text-sm text-emerald-700 mono">Rs. ${b.netBill.toFixed(2)}</p>
-                <span class="text-[10px] font-bold text-cyan-600">View Receipt <i class="fa-solid fa-chevron-right"></i></span>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <div onclick="viewSavedBillReceipt(${actualIdx})" class="text-right cursor-pointer pr-1">
+                  <p class="font-extrabold text-sm text-emerald-700 mono">Rs. ${b.netBill.toFixed(2)}</p>
+                  <span class="text-[10px] font-bold text-cyan-600">Receipt</span>
+                </div>
+
+                <button type="button" onclick="startEditBill(${actualIdx})" title="Edit Bill" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold flex items-center gap-1 transition">
+                  <i class="fa-solid fa-pen"></i>
+                  <span class="hidden sm:inline">Edit</span>
+                </button>
+
+                <button type="button" onclick="deleteSavedBill(${actualIdx})" title="Delete Bill" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold flex items-center gap-1 transition">
+                  <i class="fa-solid fa-trash"></i>
+                  <span class="hidden sm:inline">Delete</span>
+                </button>
               </div>
             </div>
           `;
@@ -1736,10 +1960,77 @@
       document.getElementById('bill-done-modal').classList.add('flex');
     }
 
+    function startEditBill(idx) {
+      const bill = enteredBills[idx];
+      if (!bill) return;
+
+      editingBillIndex = idx;
+      document.getElementById('bill-number').value = bill.billNo;
+      document.getElementById('customer-name').value = bill.shopName === "General Shop" ? "" : bill.shopName;
+      document.getElementById('route-name').value = bill.routeName === "Main Route" ? "" : bill.routeName;
+      document.getElementById('payment-type').value = bill.payType || "CASH";
+      document.getElementById('discount-type').value = bill.billDiscountType || "RS";
+      document.getElementById('discount-input').value = bill.billDiscountRaw || (bill.billDiscountAmount || "");
+
+      currentBillItems = (bill.items || []).map(it => ({
+        id: it.id,
+        code: it.code,
+        name: it.name,
+        costPrice: it.costPrice || 0,
+        price: it.price || 0,
+        soldQty: it.soldQty || 0,
+        returnQty: it.returnQty || 0,
+        hasDisc: Boolean(it.hasDisc),
+        discType: it.discType || 'RS',
+        discVal: it.discVal || 0
+      }));
+
+      setEditModeUI(bill.billNo);
+      closeBillsHistoryModal();
+      renderCurrentBill();
+      renderProducts();
+      scrollToSection('right-bill-panel');
+    }
+
+    function cancelEditBill() {
+      editingBillIndex = null;
+      setEditModeUI(null);
+      document.getElementById('bill-number').value = `BILL-${autoBillSeq}`;
+      document.getElementById('customer-name').value = '';
+      clearCurrentBill();
+    }
+
+    function deleteSavedBill(idx) {
+      const bill = enteredBills[idx];
+      if (!bill) return;
+
+      const confirmed = confirm(
+        `${bill.billNo} (${bill.shopName} - Rs. ${bill.netBill.toFixed(2)}) බිල්පත Delete කරන්නද?\n\n* මෙම බිල්පතේ විකුණූ භාණ්ඩ ප්‍රමාණය (Sold Qty) ආපසු Stock එකට එකතු වේ.`
+      );
+      if (!confirmed) return;
+
+      restoreBillStock(bill);
+
+      if (editingBillIndex === idx) {
+        cancelEditBill();
+      } else if (editingBillIndex !== null && editingBillIndex > idx) {
+        editingBillIndex--;
+      }
+
+      enteredBills.splice(idx, 1);
+      saveAllData();
+      sendToGoogleSheet({ type: "DELETE_BILL", billNo: bill.billNo });
+      syncHeaderCounters();
+      renderProducts();
+      openBillsHistoryModal();
+    }
+
     function startNextBill() {
       document.getElementById('bill-done-modal').classList.add('hidden');
       document.getElementById('bill-done-modal').classList.remove('flex');
 
+      editingBillIndex = null;
+      setEditModeUI(null);
       document.getElementById('bill-number').value = `BILL-${autoBillSeq}`;
       document.getElementById('customer-name').value = '';
       clearCurrentBill();
@@ -1935,6 +2226,7 @@
     }
 
     loadAllData();
+    syncSheetStatusUI();
     syncHeaderCounters();
     syncUserHeader();
     applyAutoVersion();

@@ -36,6 +36,21 @@
       position: relative;
       overflow: hidden;
     }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #pos-receipt-content, #pos-receipt-content * {
+        visibility: visible;
+      }
+      #pos-receipt-content {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        max-width: 100%;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen md:h-screen flex flex-col md:overflow-hidden select-none bg-[#eef2f6]">
@@ -106,7 +121,6 @@
       </div>
 
       <form onsubmit="createUserAccount(event)" class="p-5 space-y-3.5 text-sm overflow-y-auto">
-        <!-- Profile Pic Picker -->
         <div class="flex items-center gap-4 bg-slate-50 p-3 rounded-xl border border-slate-200">
           <img id="reg-pic-preview" src="Add a subheading.png" alt="Profile Preview" class="w-16 h-16 rounded-full object-cover border-2 border-cyan-500 bg-white shrink-0" />
           <div class="flex-1 min-w-0">
@@ -162,7 +176,6 @@
   <!-- TOP NAVIGATION BAR -->
   <header class="bg-slate-900 text-white px-3.5 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-lg z-20 border-b border-slate-800 shrink-0">
     <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-      <!-- AW DISTRIBUTOR LOGO -->
       <div class="h-10 sm:h-12 px-2 rounded-xl bg-white flex items-center justify-center shadow-md border border-slate-200 shrink-0">
         <img src="Add a subheading.png" alt="AW Distributor Logo" class="h-8 sm:h-10 w-auto object-contain" />
       </div>
@@ -173,110 +186,238 @@
       </div>
     </div>
 
-    <!-- Action Buttons + Corner User Profile -->
-    <div class="flex items-center gap-2 flex-wrap">
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
       <!-- New Load Button -->
-      <button onclick="openNewLoadModal()" class="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shadow-lg shadow-amber-600/20">
+      <button onclick="openNewLoadModal()" class="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shadow-lg shadow-amber-600/20">
         <i class="fa-solid fa-truck-ramp-box"></i>
         <span>New Load</span>
       </button>
 
-      <!-- Bills Counter Pill -->
-      <div class="bg-slate-800/90 border border-slate-700 px-2.5 sm:px-3 py-1.5 rounded-xl flex items-center gap-1.5">
-        <span class="text-[11px] sm:text-xs text-slate-400">Bills:</span>
-        <span id="header-bill-count" class="text-sm sm:text-base font-extrabold text-cyan-400 mono">0</span>
-      </div>
+      <!-- Bills History List Button -->
+      <button onclick="openBillsHistoryModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-receipt"></i>
+        <span>Bills (<span id="header-bill-count">0</span>)</span>
+      </button>
+
+      <!-- Loads History List Button -->
+      <button onclick="openLoadsHistoryModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-boxes-stacked"></i>
+        <span>Loads (<span id="header-load-count">0</span>)</span>
+      </button>
 
       <!-- Add New Item Button -->
-      <button onclick="openItemModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+      <button onclick="openItemModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
         <i class="fa-solid fa-plus-circle text-cyan-400"></i>
         <span>Add (<span id="total-item-count">0</span>)</span>
       </button>
 
       <!-- DECISION ANALYTICS BUTTON -->
-      <button onclick="openAnalyticsModal()" class="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shadow-lg shadow-cyan-600/20">
+      <button onclick="openAnalyticsModal()" class="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shadow-lg shadow-cyan-600/20">
         <i class="fa-solid fa-chart-pie"></i>
         <span>Insights</span>
       </button>
 
       <!-- CORNER LOGGED-IN USER PROFILE PILL -->
-      <div id="header-user-pill" onclick="handleUserPillClick()" title="Click for Account / Logout" class="bg-slate-800 hover:bg-slate-700/90 border border-slate-600/80 pl-1.5 pr-3 py-1 rounded-full flex items-center gap-2 cursor-pointer transition shadow-sm">
+      <div id="header-user-pill" onclick="handleUserPillClick()" title="Click to View / Edit Profile" class="bg-slate-800 hover:bg-slate-700/90 border border-slate-600/80 pl-1.5 pr-3 py-1 rounded-full flex items-center gap-2 cursor-pointer transition shadow-sm">
         <img id="header-user-pic" src="Add a subheading.png" alt="User Profile" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-cyan-400 bg-white shrink-0" />
         <span id="header-user-fname" class="text-xs sm:text-sm font-extrabold text-white truncate max-w-[100px]">Guest</span>
       </div>
     </div>
   </header>
 
-  <!-- USER ACCOUNT MENU MODAL -->
+  <!-- VIEW & EDIT PROFILE MODAL -->
   <div id="user-menu-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-xs">
-    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
-        <span class="font-bold text-sm">Logged-In Staff Account</span>
+        <span class="font-bold text-sm"><i class="fa-solid fa-id-badge text-cyan-400 mr-2"></i>Staff Profile & Edit</span>
         <button onclick="closeUserMenuModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-      <div class="p-5 space-y-4 text-sm">
-        <div class="flex items-center gap-3.5">
-          <img id="menu-user-pic" src="Add a subheading.png" alt="Profile" class="w-16 h-16 rounded-full object-cover border-2 border-cyan-500 bg-white shrink-0" />
-          <div class="min-w-0">
-            <h3 id="menu-user-fullname" class="font-extrabold text-base text-slate-900 truncate"></h3>
-            <p id="menu-user-role" class="text-xs font-bold text-cyan-700"></p>
-            <p id="menu-user-gmail" class="text-xs text-slate-500 truncate"></p>
+
+      <div class="p-5 space-y-4 text-sm overflow-y-auto">
+        <div id="profile-view-section" class="space-y-3">
+          <div class="flex items-center gap-3.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <img id="menu-user-pic" src="Add a subheading.png" alt="Profile" class="w-16 h-16 rounded-full object-cover border-2 border-cyan-500 bg-white shrink-0" />
+            <div class="min-w-0">
+              <h3 id="menu-user-fullname" class="font-extrabold text-base text-slate-900 truncate"></h3>
+              <p id="menu-user-role" class="text-xs font-bold text-cyan-700"></p>
+              <p id="menu-user-gmail" class="text-xs text-slate-500 truncate"></p>
+              <p id="menu-user-username" class="text-[11px] font-bold text-slate-400 mono mt-0.5"></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <button type="button" onclick="toggleProfileEditMode(true)" class="py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-pen-to-square"></i>
+              <span>Edit Profile</span>
+            </button>
+            <button type="button" onclick="closeUserMenuModal(); openRegisterModal();" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>New Acc</span>
+            </button>
+            <button type="button" onclick="logoutUser()" class="py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>Log Out</span>
+            </button>
           </div>
         </div>
-        <div class="flex gap-2 pt-2 border-t border-slate-200">
-          <button onclick="closeUserMenuModal(); openRegisterModal();" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-user-plus"></i>
-            <span>New Account</span>
-          </button>
-          <button onclick="logoutUser()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-right-from-bracket"></i>
-            <span>Log Out</span>
-          </button>
-        </div>
+
+        <form id="profile-edit-form" onsubmit="saveProfileChanges(event)" class="hidden space-y-3">
+          <div class="flex items-center gap-3.5 bg-cyan-50/60 p-3 rounded-xl border border-cyan-200">
+            <img id="edit-prof-pic-preview" src="Add a subheading.png" alt="Preview" class="w-14 h-14 rounded-full object-cover border-2 border-cyan-500 bg-white shrink-0" />
+            <div class="flex-1 min-w-0">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Change Profile Pic</label>
+              <input type="file" id="edit-prof-pic-file" accept="image/*" onchange="handleEditProfilePicChange(event)" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-cyan-100 file:text-cyan-800 cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">First Name</label>
+              <input type="text" id="edit-prof-fname" required class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-medium" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Last Name</label>
+              <input type="text" id="edit-prof-lname" required class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-medium" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">තනතුර (Role)</label>
+              <input type="text" id="edit-prof-role" required class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-medium" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Gmail</label>
+              <input type="email" id="edit-prof-gmail" required class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-medium" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Username</label>
+            <input type="text" id="edit-prof-username" required class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-semibold mono" />
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="toggleProfileEditMode(false)" class="px-3.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-slate-700 text-xs">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">Save Changes</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
 
-  <!-- BILL COMPLETED CONFIRMATION MODAL -->
-  <div id="bill-done-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-xs">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center shadow-2xl transform transition-all space-y-4">
-      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-3xl shadow-inner">
-        <i class="fa-solid fa-circle-check"></i>
+  <!-- POS RECEIPT PREVIEW MODAL -->
+  <div id="bill-done-modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-3 sm:p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+      <div id="pos-receipt-content" class="p-5 overflow-y-auto space-y-3 bg-[#fffef9] text-slate-900">
+        <div class="text-center border-b-2 border-dashed border-slate-300 pb-3 space-y-0.5">
+          <h2 class="text-lg font-extrabold tracking-wide uppercase text-slate-950">A.W DISTRIBUTOR</h2>
+          <p class="text-xs font-bold text-slate-700">NEW ANURA STORES (pvt)Ltd.</p>
+          <p class="text-[11px] text-slate-500">Mawarala, Sri Lanka • Tel: +94 41 22 91 221</p>
+          <p class="text-[11px] text-slate-500">Email: anurawitharana47@gmail.com</p>
+        </div>
+
+        <div class="text-xs space-y-1 border-b border-dashed border-slate-300 pb-2.5 mono">
+          <div class="flex justify-between">
+            <span>Bill No: <strong id="done-bill-no"></strong></span>
+            <span id="done-bill-time" class="text-slate-500"></span>
+          </div>
+          <div class="flex justify-between">
+            <span>Shop: <strong id="done-shop" class="font-sans"></strong></span>
+            <span id="done-pay-type" class="font-bold"></span>
+          </div>
+        </div>
+
+        <div class="border-b border-dashed border-slate-300 pb-2.5">
+          <div class="grid grid-cols-12 text-[10px] font-extrabold uppercase text-slate-500 pb-1 border-b border-slate-200">
+            <div class="col-span-6">Item</div>
+            <div class="col-span-2 text-center">Sold</div>
+            <div class="col-span-2 text-center">Ret</div>
+            <div class="col-span-2 text-right">Net</div>
+          </div>
+          <div id="pos-receipt-items" class="divide-y divide-dotted divide-slate-200 text-xs mt-1"></div>
+        </div>
+
+        <div class="text-xs space-y-1 mono">
+          <div class="flex justify-between">
+            <span class="text-slate-600">Gross Sold:</span>
+            <span id="done-gross" class="font-bold"></span>
+          </div>
+          <div class="flex justify-between text-rose-600">
+            <span>Returns (-):</span>
+            <span id="done-return" class="font-bold"></span>
+          </div>
+          <div class="flex justify-between text-amber-700">
+            <span>Total Disc (-):</span>
+            <span id="done-discount" class="font-bold"></span>
+          </div>
+          <div class="flex justify-between border-t-2 border-slate-900 pt-2 text-base font-extrabold text-slate-950">
+            <span>NET TOTAL:</span>
+            <span id="done-net"></span>
+          </div>
+        </div>
+
+        <p class="text-center text-[11px] text-slate-500 pt-1">Thank you for your business! • A.W Distributor</p>
       </div>
-      <div>
-        <h2 class="text-xl font-extrabold text-slate-900">බිල්පත ඇතුළත් කර අවසන්!</h2>
-        <p class="text-xs font-semibold text-emerald-600 uppercase tracking-wider mt-0.5">Bill Entry Completed & Recorded</p>
+
+      <div class="p-3 bg-slate-100 border-t border-slate-200 flex gap-2 shrink-0">
+        <button type="button" onclick="window.print()" class="px-3.5 py-2.5 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold rounded-xl text-xs flex items-center gap-1.5">
+          <i class="fa-solid fa-print"></i>
+          <span>Print</span>
+        </button>
+        <button type="button" onclick="startNextBill()" class="flex-1 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-extrabold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-plus"></i>
+          <span>අලුත් බිල්පතක් ඇතුළත් කරන්න</span>
+        </button>
       </div>
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm space-y-1.5 text-left">
-        <div class="flex justify-between">
-          <span class="text-slate-500">Bill No:</span>
-          <span id="done-bill-no" class="font-bold mono text-slate-900"></span>
+    </div>
+  </div>
+
+  <!-- BILLS HISTORY LIST MODAL -->
+  <div id="bills-history-modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-3 sm:p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
+      <div class="px-5 py-4 bg-slate-900 text-white flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-receipt text-emerald-400 text-lg"></i>
+          <div>
+            <h3 class="font-bold text-sm sm:text-base">ඇතුළත් කළ බිල්පත් (Entered Bills List)</h3>
+            <p class="text-[11px] text-slate-400">ඕනෑම Bill එකක් click කර POS Receipt එක බලන්න</p>
+          </div>
         </div>
-        <div class="flex justify-between">
-          <span class="text-slate-500">Shop / Customer:</span>
-          <span id="done-shop" class="font-bold text-slate-900"></span>
+        <button onclick="closeBillsHistoryModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <div id="bills-history-list" class="p-4 overflow-y-auto divide-y divide-slate-200 space-y-2 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- LOADS HISTORY LIST & INVOICE ITEMS MODAL -->
+  <div id="loads-history-modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-3 sm:p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
+      <div class="px-5 py-4 bg-slate-900 text-white flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-boxes-stacked text-amber-400 text-lg"></i>
+          <div>
+            <h3 class="font-bold text-sm sm:text-base">ඇතුළත් කළ Loads (Entered Loads List)</h3>
+            <p class="text-[11px] text-slate-400">ඕනෑම Load එකක් click කර එහි Invoice Items බලන්න</p>
+          </div>
         </div>
-        <div class="flex justify-between">
-          <span class="text-slate-500">Gross Sales Value:</span>
-          <span id="done-gross" class="font-semibold mono text-slate-700"></span>
-        </div>
-        <div class="flex justify-between text-rose-600">
-          <span>Returns Deducted:</span>
-          <span id="done-return" class="font-semibold mono"></span>
-        </div>
-        <div class="flex justify-between text-amber-600">
-          <span>Total Discounts (Item + Bill):</span>
-          <span id="done-discount" class="font-semibold mono"></span>
-        </div>
-        <div class="flex justify-between border-t border-slate-200 pt-1.5 text-base font-extrabold text-emerald-700">
-          <span>Net Bill Amount:</span>
-          <span id="done-net" class="mono"></span>
+        <button onclick="closeLoadsHistoryModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <div class="p-4 overflow-y-auto flex-1 space-y-4">
+        <div id="loads-history-list" class="divide-y divide-slate-200 border border-slate-200 rounded-xl bg-slate-50/50 px-3"></div>
+
+        <div id="load-invoice-detail" class="hidden bg-white border-2 border-amber-300 rounded-xl p-4 space-y-2.5 shadow-xs">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase text-amber-700">Load Invoice Breakdown</span>
+              <h4 id="selected-load-title" class="font-extrabold text-sm text-slate-900 mono"></h4>
+            </div>
+            <button type="button" onclick="document.getElementById('load-invoice-detail').classList.add('hidden')" class="text-xs font-bold text-slate-500 hover:text-slate-800">Close</button>
+          </div>
+          <div id="selected-load-items" class="divide-y divide-slate-100 text-xs"></div>
         </div>
       </div>
-      <button onclick="startNextBill()" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl shadow flex items-center justify-center gap-2 transition">
-        <i class="fa-solid fa-plus"></i>
-        <span>අලුත් බිල්පතක් ඇතුළත් කරන්න (Enter Next Bill)</span>
-      </button>
     </div>
   </div>
 
@@ -285,8 +426,6 @@
 
     <!-- LEFT PANEL: ITEM SELECTOR -->
     <div id="left-items-panel" class="w-full md:w-[50%] flex flex-col bg-slate-100/80 border-b md:border-b-0 md:border-r border-slate-300 md:h-full min-h-0 overflow-hidden">
-      
-      <!-- Search Bar & View Switcher -->
       <div class="p-3 sm:p-3.5 bg-white border-b border-slate-200 flex items-center gap-2.5 sm:gap-3 shadow-2xs shrink-0">
         <div class="relative flex-1">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400"></i>
@@ -299,7 +438,6 @@
           />
         </div>
 
-        <!-- View Switcher: Cards vs List -->
         <div class="flex bg-slate-200/80 p-1 rounded-xl shrink-0">
           <button id="btn-card-view" onclick="setViewMode('card')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs flex items-center gap-1.5 transition">
             <i class="fa-solid fa-grip"></i> <span class="hidden sm:inline">Cards</span>
@@ -310,16 +448,11 @@
         </div>
       </div>
 
-      <!-- Product Display Area -->
-      <div id="product-container" class="flex-1 md:overflow-y-auto p-3 sm:p-4 min-h-0">
-        <!-- Rendered by JS -->
-      </div>
+      <div id="product-container" class="flex-1 md:overflow-y-auto p-3 sm:p-4 min-h-0"></div>
     </div>
 
     <!-- RIGHT PANEL: COMPLETE CURRENT BILL ENTRY WORKSPACE -->
     <div id="right-bill-panel" class="w-full md:w-[50%] flex flex-col bg-white md:h-full shadow-xl min-h-0 overflow-hidden">
-      
-      <!-- Bill Header Inputs -->
       <div class="p-3 bg-cyan-50/70 border-b border-cyan-200 grid grid-cols-1 sm:grid-cols-3 gap-2 shrink-0">
         <div>
           <label class="block text-[10px] font-bold text-slate-600 uppercase mb-0.5">Bill Number *</label>
@@ -335,7 +468,6 @@
         </div>
       </div>
 
-      <!-- Table Column Headers for Current Bill -->
       <div class="px-3.5 py-2 bg-slate-800 text-white text-[11px] font-bold grid grid-cols-12 items-center shrink-0">
         <div class="col-span-5">ITEM</div>
         <div class="col-span-2 text-center text-emerald-400">SOLD</div>
@@ -343,7 +475,6 @@
         <div class="col-span-3 text-right pr-2">NET (Rs.)</div>
       </div>
 
-      <!-- Bill Items List -->
       <div id="cart-items-container" class="flex-1 md:overflow-y-auto divide-y divide-slate-200 p-2 min-h-0">
         <div class="h-full flex flex-col items-center justify-center text-slate-400 py-8">
           <i class="fa-solid fa-file-circle-plus text-3xl mb-2 text-slate-300"></i>
@@ -352,7 +483,6 @@
         </div>
       </div>
 
-      <!-- Bill Summary Footer -->
       <div class="p-3 bg-slate-50 border-t border-slate-300 space-y-2 shrink-0">
         <div class="grid grid-cols-3 gap-2 text-[11px]">
           <div class="bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
@@ -669,6 +799,7 @@
     ];
     let activeUser = null;
     let tempRegPicData = DEFAULT_LOGO;
+    let tempEditPicData = DEFAULT_LOGO;
 
     let products = [
       { id: 1, code: "ITM-01", name: "Marshmellows 50g", costPrice: 0, price: 0, stock: 100, image: "Marrchmellows.jfif" },
@@ -718,6 +849,11 @@
     let currentDeviceType = window.innerWidth < 768 ? 'mobile' : 'desktop';
 
     document.getElementById('bill-number').value = `BILL-${autoBillSeq}`;
+
+    function syncHeaderCounters() {
+      document.getElementById('header-bill-count').textContent = enteredBills.length;
+      document.getElementById('header-load-count').textContent = loadHistory.length;
+    }
 
     function syncUserHeader() {
       const picEl = document.getElementById('header-user-pic');
@@ -815,12 +951,75 @@
         document.getElementById('login-overlay').classList.remove('hidden');
         return;
       }
+      renderProfileSummary();
+      toggleProfileEditMode(false);
+      document.getElementById('user-menu-modal').classList.remove('hidden');
+      document.getElementById('user-menu-modal').classList.add('flex');
+    }
+
+    function renderProfileSummary() {
+      if (!activeUser) return;
       document.getElementById('menu-user-pic').src = activeUser.profilePic || DEFAULT_LOGO;
       document.getElementById('menu-user-fullname').textContent = `${activeUser.fname} ${activeUser.lname}`;
       document.getElementById('menu-user-role').textContent = activeUser.role;
       document.getElementById('menu-user-gmail').textContent = activeUser.gmail;
-      document.getElementById('user-menu-modal').classList.remove('hidden');
-      document.getElementById('user-menu-modal').classList.add('flex');
+      document.getElementById('menu-user-username').textContent = `@${activeUser.username}`;
+    }
+
+    function toggleProfileEditMode(isEditing) {
+      const viewSec = document.getElementById('profile-view-section');
+      const editForm = document.getElementById('profile-edit-form');
+      if (!activeUser) return;
+
+      if (isEditing) {
+        tempEditPicData = activeUser.profilePic || DEFAULT_LOGO;
+        document.getElementById('edit-prof-pic-preview').src = tempEditPicData;
+        document.getElementById('edit-prof-pic-file').value = "";
+        document.getElementById('edit-prof-fname').value = activeUser.fname;
+        document.getElementById('edit-prof-lname').value = activeUser.lname;
+        document.getElementById('edit-prof-role').value = activeUser.role;
+        document.getElementById('edit-prof-gmail').value = activeUser.gmail;
+        document.getElementById('edit-prof-username').value = activeUser.username;
+        viewSec.classList.add('hidden');
+        editForm.classList.remove('hidden');
+      } else {
+        editForm.classList.add('hidden');
+        viewSec.classList.remove('hidden');
+      }
+    }
+
+    function handleEditProfilePicChange(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        tempEditPicData = ev.target.result || DEFAULT_LOGO;
+        document.getElementById('edit-prof-pic-preview').src = tempEditPicData;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProfileChanges(e) {
+      e.preventDefault();
+      if (!activeUser) return;
+
+      const newUsername = document.getElementById('edit-prof-username').value.trim();
+      const conflict = users.some(u => u !== activeUser && u.username.toLowerCase() === newUsername.toLowerCase());
+      if (conflict) {
+        alert("මේ Username එක වෙනත් account එකකට දැනටමත් තියෙනවා!");
+        return;
+      }
+
+      activeUser.fname = document.getElementById('edit-prof-fname').value.trim();
+      activeUser.lname = document.getElementById('edit-prof-lname').value.trim();
+      activeUser.role = document.getElementById('edit-prof-role').value.trim();
+      activeUser.gmail = document.getElementById('edit-prof-gmail').value.trim();
+      activeUser.username = newUsername;
+      activeUser.profilePic = tempEditPicData || DEFAULT_LOGO;
+
+      syncUserHeader();
+      renderProfileSummary();
+      toggleProfileEditMode(false);
     }
 
     function closeUserMenuModal() {
@@ -920,24 +1119,89 @@
       const loadRef = document.getElementById('load-ref-input').value.trim() || `LOAD-${loadCounter}`;
       let totalAddedQty = 0;
 
-      entries.forEach(([idStr, addQty]) => {
+      const addedItemsList = entries.map(([idStr, addQty]) => {
         const prod = products.find(p => p.id == idStr);
         if (prod) {
           prod.stock += addQty;
           totalAddedQty += addQty;
         }
+        return {
+          code: prod ? prod.code : '',
+          name: prod ? prod.name : 'Item',
+          addQty,
+          newStock: prod ? prod.stock : addQty
+        };
       });
 
       loadHistory.unshift({
         loadRef,
         itemCount: entries.length,
         totalAddedQty,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        items: addedItemsList
       });
 
+      syncHeaderCounters();
       closeNewLoadModal();
       renderProducts();
       alert(`${loadRef} සාර්ථකව Stock එකට එකතු කළා! (+${totalAddedQty} qty added)`);
+    }
+
+    function openLoadsHistoryModal() {
+      const listEl = document.getElementById('loads-history-list');
+      document.getElementById('load-invoice-detail').classList.add('hidden');
+
+      if (loadHistory.length === 0) {
+        listEl.innerHTML = `<p class="text-center text-slate-400 py-8 text-xs">තවම Loads ඇතුළත් කර නැත.</p>`;
+      } else {
+        listEl.innerHTML = loadHistory.map((lh, idx) => `
+          <div onclick="viewLoadInvoiceItems(${idx})" class="py-3 px-2 hover:bg-amber-50 cursor-pointer flex items-center justify-between gap-2 transition rounded-lg">
+            <div>
+              <p class="font-extrabold text-sm text-slate-900 mono">${lh.loadRef}</p>
+              <p class="text-[11px] text-slate-500">${lh.itemCount} items • ${lh.time}</p>
+            </div>
+            <div class="text-right">
+              <span class="px-2.5 py-1 bg-amber-100 text-amber-800 rounded-lg font-extrabold text-xs mono">+${lh.totalAddedQty} Qty</span>
+              <p class="text-[10px] font-bold text-amber-700 mt-0.5">Invoice Items <i class="fa-solid fa-chevron-down"></i></p>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('loads-history-modal').classList.remove('hidden');
+      document.getElementById('loads-history-modal').classList.add('flex');
+    }
+
+    function closeLoadsHistoryModal() {
+      document.getElementById('loads-history-modal').classList.add('hidden');
+      document.getElementById('loads-history-modal').classList.remove('flex');
+    }
+
+    function viewLoadInvoiceItems(idx) {
+      const lh = loadHistory[idx];
+      if (!lh) return;
+
+      document.getElementById('selected-load-title').textContent = `${lh.loadRef} • (${lh.time})`;
+      const itemsWrap = document.getElementById('selected-load-items');
+
+      if (!lh.items || lh.items.length === 0) {
+        itemsWrap.innerHTML = `<p class="text-slate-400 py-3 text-center">No item details found.</p>`;
+      } else {
+        itemsWrap.innerHTML = lh.items.map(it => `
+          <div class="py-2 flex items-center justify-between">
+            <div>
+              <p class="font-bold text-slate-800">${it.name}</p>
+              <span class="text-[10px] text-slate-400 mono">${it.code}</span>
+            </div>
+            <div class="text-right mono">
+              <span class="font-extrabold text-amber-700">+${it.addQty}</span>
+              <span class="text-[11px] text-emerald-700 font-bold block">Stock: ${it.newStock}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('load-invoice-detail').classList.remove('hidden');
     }
 
     function setViewMode(mode) {
@@ -1296,6 +1560,30 @@
       document.getElementById('net-total').textContent = `Rs. ${netBill.toFixed(2)}`;
     }
 
+    function renderPosReceipt(bill) {
+      document.getElementById('done-bill-no').textContent = bill.billNo;
+      document.getElementById('done-bill-time').textContent = bill.time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('done-shop').textContent = `${bill.shopName} (${bill.routeName})`;
+      document.getElementById('done-pay-type').textContent = bill.payType;
+
+      document.getElementById('pos-receipt-items').innerHTML = bill.items.map(i => {
+        const netLine = ((i.soldQty - i.returnQty) * i.price) - (i.itemDiscAmt || 0);
+        return `
+          <div class="grid grid-cols-12 py-1.5 items-center mono">
+            <div class="col-span-6 font-sans font-bold text-slate-800 pr-1 truncate">${i.name}</div>
+            <div class="col-span-2 text-center text-emerald-700 font-bold">${i.soldQty}</div>
+            <div class="col-span-2 text-center text-rose-600 font-bold">${i.returnQty}</div>
+            <div class="col-span-2 text-right font-extrabold text-slate-900">${netLine.toFixed(2)}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('done-gross').textContent = `Rs. ${bill.grossSold.toFixed(2)}`;
+      document.getElementById('done-return').textContent = `- Rs. ${bill.totalReturn.toFixed(2)}`;
+      document.getElementById('done-discount').textContent = `- Rs. ${(bill.discountAmount || 0).toFixed(2)}`;
+      document.getElementById('done-net').textContent = `Rs. ${bill.netBill.toFixed(2)}`;
+    }
+
     function finishCurrentBill() {
       if (currentBillItems.length === 0) {
         alert("කරුණාකර බිල්පතට අදාළ භාණ්ඩ ඇතුළත් කරන්න! (Please add items to the bill first)");
@@ -1320,11 +1608,12 @@
         };
       });
 
-      enteredBills.push({
+      const billRecord = {
         billNo,
         shopName,
         routeName,
         payType,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         grossSold,
         totalReturn,
         itemDiscTotal,
@@ -1332,19 +1621,55 @@
         discountAmount: totalDiscount,
         netBill,
         items: itemsSnapshot
-      });
+      };
 
-      document.getElementById('header-bill-count').textContent = enteredBills.length;
-      document.getElementById('done-bill-no').textContent = billNo;
-      document.getElementById('done-shop').textContent = `${shopName} (${routeName})`;
-      document.getElementById('done-gross').textContent = `Rs. ${grossSold.toFixed(2)}`;
-      document.getElementById('done-return').textContent = `- Rs. ${totalReturn.toFixed(2)}`;
-      document.getElementById('done-discount').textContent = `- Rs. ${totalDiscount.toFixed(2)} (Item: ${itemDiscTotal.toFixed(2)} + Bill: ${billDiscountAmount.toFixed(2)})`;
-      document.getElementById('done-net').textContent = `Rs. ${netBill.toFixed(2)}`;
+      enteredBills.push(billRecord);
+      syncHeaderCounters();
+      renderPosReceipt(billRecord);
 
       document.getElementById('bill-done-modal').classList.remove('hidden');
       document.getElementById('bill-done-modal').classList.add('flex');
       renderProducts();
+    }
+
+    function openBillsHistoryModal() {
+      const listEl = document.getElementById('bills-history-list');
+      if (enteredBills.length === 0) {
+        listEl.innerHTML = `<p class="text-center text-slate-400 py-8 text-xs">තවම Bills ඇතුළත් කර නැත.</p>`;
+      } else {
+        listEl.innerHTML = [...enteredBills].reverse().map((b, revIdx) => {
+          const actualIdx = enteredBills.length - 1 - revIdx;
+          return `
+            <div onclick="viewSavedBillReceipt(${actualIdx})" class="py-3 px-2 hover:bg-cyan-50/80 cursor-pointer flex items-center justify-between gap-2 transition rounded-lg">
+              <div class="min-w-0">
+                <p class="font-extrabold text-sm text-slate-900 mono">${b.billNo} <span class="font-sans font-bold text-cyan-700">• ${b.shopName}</span></p>
+                <p class="text-[11px] text-slate-500">${b.routeName} • ${b.items.length} items • ${b.payType} • ${b.time || ''}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="font-extrabold text-sm text-emerald-700 mono">Rs. ${b.netBill.toFixed(2)}</p>
+                <span class="text-[10px] font-bold text-cyan-600">View Receipt <i class="fa-solid fa-chevron-right"></i></span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('bills-history-modal').classList.remove('hidden');
+      document.getElementById('bills-history-modal').classList.add('flex');
+    }
+
+    function closeBillsHistoryModal() {
+      document.getElementById('bills-history-modal').classList.add('hidden');
+      document.getElementById('bills-history-modal').classList.remove('flex');
+    }
+
+    function viewSavedBillReceipt(idx) {
+      const bill = enteredBills[idx];
+      if (!bill) return;
+      closeBillsHistoryModal();
+      renderPosReceipt(bill);
+      document.getElementById('bill-done-modal').classList.remove('hidden');
+      document.getElementById('bill-done-modal').classList.add('flex');
     }
 
     function startNextBill() {
@@ -1545,6 +1870,7 @@
       e.target.reset();
     }
 
+    syncHeaderCounters();
     syncUserHeader();
     applyAutoVersion();
     setViewMode('card');

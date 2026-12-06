@@ -40,6 +40,125 @@
 </head>
 <body class="min-h-screen md:h-screen flex flex-col md:overflow-hidden select-none bg-[#eef2f6]">
 
+  <!-- LOGIN GATE OVERLAY -->
+  <div id="login-overlay" class="fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="px-6 py-5 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="h-11 px-2.5 rounded-xl bg-white flex items-center justify-center shadow">
+            <img src="Add a subheading.png" alt="AW Distributor Logo" class="h-8 w-auto object-contain" />
+          </div>
+          <div>
+            <h2 class="font-extrabold text-base tracking-tight">System Login</h2>
+            <p class="text-[11px] text-amber-300 font-semibold">NEW ANURA STORES (pvt)Ltd.</p>
+          </div>
+        </div>
+        <span class="text-[10px] font-bold px-2 py-1 rounded-md bg-slate-800 text-cyan-400 border border-slate-700">STAFF ACCESS</span>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="p-6 space-y-4 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Username</label>
+          <div class="relative">
+            <i class="fa-solid fa-user absolute left-3.5 top-3 text-slate-400"></i>
+            <input type="text" id="login-username" required placeholder="Enter username" class="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl font-semibold focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Password</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400"></i>
+            <input type="password" id="login-password" required placeholder="Enter password" class="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl font-semibold focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          </div>
+        </div>
+
+        <p id="login-error" class="text-xs font-bold text-rose-600 hidden"></p>
+
+        <button type="submit" class="w-full py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-extrabold rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span>Log In to System</span>
+        </button>
+
+        <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
+          <span class="text-slate-500">Default: <strong class="mono text-slate-700">admin / 1234</strong></span>
+          <button type="button" onclick="openRegisterModal()" class="font-extrabold text-cyan-700 hover:text-cyan-800 flex items-center gap-1">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Create Account</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CREATE USER ACCOUNT MODAL -->
+  <div id="register-modal" class="fixed inset-0 bg-black/75 hidden items-center justify-center z-50 p-3 sm:p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-user-plus text-cyan-400 text-lg"></i>
+          <div>
+            <h3 class="font-bold text-sm sm:text-base">Create User Account</h3>
+            <p class="text-[11px] text-slate-400">සේවක ගිණුමක් සාදන්න (Staff Profile Setup)</p>
+          </div>
+        </div>
+        <button onclick="closeRegisterModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <form onsubmit="createUserAccount(event)" class="p-5 space-y-3.5 text-sm overflow-y-auto">
+        <!-- Profile Pic Picker -->
+        <div class="flex items-center gap-4 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <img id="reg-pic-preview" src="Add a subheading.png" alt="Profile Preview" class="w-16 h-16 rounded-full object-cover border-2 border-cyan-500 bg-white shrink-0" />
+          <div class="flex-1 min-w-0">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Profile Picture (Optional)</label>
+            <input type="file" id="reg-pic-file" accept="image/*" onchange="handleProfilePicChange(event)" class="block w-full text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-cyan-50 file:text-cyan-700 hover:file:bg-cyan-100 cursor-pointer" />
+            <span class="text-[10px] text-slate-400">Photo එකක් නොදැම්මොත් AW Logo එක profile pic ලෙස යෙදේ.</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">First Name (F Name) *</label>
+            <input type="text" id="reg-fname" required placeholder="e.g. Miyuru" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Last Name (L Name) *</label>
+            <input type="text" id="reg-lname" required placeholder="e.g. Witharana" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-medium" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">තනතුර (Position / Role) *</label>
+            <input type="text" id="reg-role" required placeholder="e.g. Sales Rep / Manager" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Gmail *</label>
+            <input type="email" id="reg-gmail" required placeholder="name@gmail.com" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-medium" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Username *</label>
+            <input type="text" id="reg-username" required placeholder="e.g. miyuru.aw" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-semibold mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Password *</label>
+            <input type="password" id="reg-password" required minlength="4" placeholder="Create password" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-semibold" />
+          </div>
+        </div>
+
+        <p id="reg-error" class="text-xs font-bold text-rose-600 hidden"></p>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeRegisterModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-slate-700">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow">Create & Log In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- TOP NAVIGATION BAR -->
   <header class="bg-slate-900 text-white px-3.5 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-lg z-20 border-b border-slate-800 shrink-0">
     <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
@@ -54,7 +173,7 @@
       </div>
     </div>
 
-    <!-- Action Buttons -->
+    <!-- Action Buttons + Corner User Profile -->
     <div class="flex items-center gap-2 flex-wrap">
       <!-- New Load Button -->
       <button onclick="openNewLoadModal()" class="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition shadow-lg shadow-amber-600/20">
@@ -63,7 +182,7 @@
       </button>
 
       <!-- Bills Counter Pill -->
-      <div class="bg-slate-800/90 border border-slate-700 px-2.5 sm:px-3.5 py-1.5 rounded-xl flex items-center gap-1.5">
+      <div class="bg-slate-800/90 border border-slate-700 px-2.5 sm:px-3 py-1.5 rounded-xl flex items-center gap-1.5">
         <span class="text-[11px] sm:text-xs text-slate-400">Bills:</span>
         <span id="header-bill-count" class="text-sm sm:text-base font-extrabold text-cyan-400 mono">0</span>
       </div>
@@ -79,8 +198,44 @@
         <i class="fa-solid fa-chart-pie"></i>
         <span>Insights</span>
       </button>
+
+      <!-- CORNER LOGGED-IN USER PROFILE PILL -->
+      <div id="header-user-pill" onclick="handleUserPillClick()" title="Click for Account / Logout" class="bg-slate-800 hover:bg-slate-700/90 border border-slate-600/80 pl-1.5 pr-3 py-1 rounded-full flex items-center gap-2 cursor-pointer transition shadow-sm">
+        <img id="header-user-pic" src="Add a subheading.png" alt="User Profile" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-cyan-400 bg-white shrink-0" />
+        <span id="header-user-fname" class="text-xs sm:text-sm font-extrabold text-white truncate max-w-[100px]">Guest</span>
+      </div>
     </div>
   </header>
+
+  <!-- USER ACCOUNT MENU MODAL -->
+  <div id="user-menu-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <span class="font-bold text-sm">Logged-In Staff Account</span>
+        <button onclick="closeUserMenuModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-sm">
+        <div class="flex items-center gap-3.5">
+          <img id="menu-user-pic" src="Add a subheading.png" alt="Profile" class="w-16 h-16 rounded-full object-cover border-2 border-cyan-500 bg-white shrink-0" />
+          <div class="min-w-0">
+            <h3 id="menu-user-fullname" class="font-extrabold text-base text-slate-900 truncate"></h3>
+            <p id="menu-user-role" class="text-xs font-bold text-cyan-700"></p>
+            <p id="menu-user-gmail" class="text-xs text-slate-500 truncate"></p>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2 border-t border-slate-200">
+          <button onclick="closeUserMenuModal(); openRegisterModal();" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>New Account</span>
+          </button>
+          <button onclick="logoutUser()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Log Out</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- BILL COMPLETED CONFIRMATION MODAL -->
   <div id="bill-done-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-xs">
@@ -188,7 +343,7 @@
         <div class="col-span-3 text-right pr-2">NET (Rs.)</div>
       </div>
 
-      <!-- Bill Items List (Scrolls independently so footer & buttons always remain complete) -->
+      <!-- Bill Items List -->
       <div id="cart-items-container" class="flex-1 md:overflow-y-auto divide-y divide-slate-200 p-2 min-h-0">
         <div class="h-full flex flex-col items-center justify-center text-slate-400 py-8">
           <i class="fa-solid fa-file-circle-plus text-3xl mb-2 text-slate-300"></i>
@@ -197,9 +352,8 @@
         </div>
       </div>
 
-      <!-- Bill Summary Footer (ALWAYS COMPLETE & VISIBLE) -->
+      <!-- Bill Summary Footer -->
       <div class="p-3 bg-slate-50 border-t border-slate-300 space-y-2 shrink-0">
-        <!-- Gross Sold, Return & Item Discounts Row -->
         <div class="grid grid-cols-3 gap-2 text-[11px]">
           <div class="bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
             <span class="text-slate-500 font-semibold block">Gross Sold</span>
@@ -215,7 +369,6 @@
           </div>
         </div>
 
-        <!-- Whole Bill Discount Input Row -->
         <div class="bg-amber-100/60 px-2.5 py-1.5 rounded-lg border border-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-1.5">
             <i class="fa-solid fa-tag text-amber-700"></i>
@@ -237,7 +390,6 @@
           <span id="discount-val" class="font-bold text-amber-800 mono">- Rs. 0.00</span>
         </div>
 
-        <!-- Net Payable & Payment Type -->
         <div class="flex justify-between items-center">
           <div>
             <span class="text-[10px] font-bold text-slate-500 uppercase block">Net Bill Payable</span>
@@ -249,7 +401,6 @@
           <span id="net-total" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mono">Rs. 0.00</span>
         </div>
 
-        <!-- Action Buttons -->
         <div class="flex gap-2">
           <button onclick="clearCurrentBill()" class="px-3.5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-xs sm:text-sm transition">
             Clear
@@ -263,7 +414,7 @@
     </div>
   </div>
 
-  <!-- SLIM SMART BOTTOM FOOTER BAR (HALF WIDTH / HEIGHT OF TOP HEADER) -->
+  <!-- SLIM SMART BOTTOM FOOTER BAR -->
   <footer class="bg-slate-900/95 text-slate-300 px-3.5 sm:px-5 py-1.5 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-1 text-[10px] sm:text-[11px] z-20 shrink-0 mb-11 md:mb-0">
     <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1 text-center sm:text-left">
       <span class="font-semibold text-slate-200">© 2026 NEW ANURA STORES (pvt)Ltd. All rights reserved.</span>
@@ -368,7 +519,6 @@
       </div>
 
       <div class="p-4 sm:p-6 overflow-y-auto space-y-5 bg-slate-50">
-        <!-- Top KPI Cards -->
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
           <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
             <p class="text-[10px] font-bold text-slate-400 uppercase">Total Bills</p>
@@ -396,7 +546,6 @@
           </div>
         </div>
 
-        <!-- Decision Insights Grid -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-white rounded-xl border border-emerald-200 overflow-hidden shadow-xs">
             <div class="px-4 py-2.5 bg-emerald-600 text-white font-bold text-xs uppercase">
@@ -426,7 +575,6 @@
           </div>
         </div>
 
-        <!-- Complete Item-Wise Movement Table -->
         <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
           <div class="px-4 py-3 bg-slate-800 text-white font-bold text-xs uppercase flex justify-between items-center">
             <span>Item-Wise Sold vs Return & Discount Breakdown</span>
@@ -454,7 +602,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: SIMPLE ADD / EDIT ITEM MODAL -->
+  <!-- MODAL 2: ADD / EDIT ITEM MODAL (NO IMAGE FIELD - MANAGED IN CODE) -->
   <div id="item-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-xs">
     <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
       <div class="px-5 py-3 bg-slate-900 text-white flex justify-between items-center">
@@ -495,12 +643,7 @@
           <span id="preview-profit-val" class="font-extrabold mono text-slate-800">Rs. 0.00</span>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Image File (Optional)</label>
-          <input type="text" id="new-image" placeholder="item.jpg" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
-        </div>
-
-        <p class="text-[11px] text-slate-400">* Image එකක් නොදැම්මොත් ඉබේම AW Distributor Logo එක වැටේ.</p>
+        <p class="text-[11px] text-slate-400">* Item images code එකෙන් පාලනය වේ (image නැති items වලට AW Logo එක වැටේ).</p>
         <div class="pt-2 flex justify-end gap-2">
           <button type="button" onclick="closeItemModal()" class="px-4 py-2 rounded-lg bg-slate-200 font-bold text-slate-700">Cancel</button>
           <button type="submit" class="px-5 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white font-bold">Save Item</button>
@@ -512,6 +655,20 @@
   <!-- JAVASCRIPT LOGIC -->
   <script>
     const DEFAULT_LOGO = "Add a subheading.png";
+
+    let users = [
+      {
+        fname: "Miyuru",
+        lname: "Witharana",
+        role: "System & Agency Coordinator",
+        gmail: "anurawitharana47@gmail.com",
+        username: "admin",
+        password: "1234",
+        profilePic: DEFAULT_LOGO
+      }
+    ];
+    let activeUser = null;
+    let tempRegPicData = DEFAULT_LOGO;
 
     let products = [
       { id: 1, code: "ITM-01", name: "Marshmellows 50g", costPrice: 0, price: 0, stock: 100, image: "Marrchmellows.jfif" },
@@ -561,6 +718,122 @@
     let currentDeviceType = window.innerWidth < 768 ? 'mobile' : 'desktop';
 
     document.getElementById('bill-number').value = `BILL-${autoBillSeq}`;
+
+    function syncUserHeader() {
+      const picEl = document.getElementById('header-user-pic');
+      const nameEl = document.getElementById('header-user-fname');
+      if (activeUser) {
+        picEl.src = activeUser.profilePic || DEFAULT_LOGO;
+        nameEl.textContent = activeUser.fname;
+      } else {
+        picEl.src = DEFAULT_LOGO;
+        nameEl.textContent = "Guest";
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('login-username').value.trim();
+      const p = document.getElementById('login-password').value;
+      const errEl = document.getElementById('login-error');
+
+      const found = users.find(acc => acc.username.toLowerCase() === u.toLowerCase() && acc.password === p);
+      if (!found) {
+        errEl.textContent = "Username හෝ Password වැරදියි! නැවත උත්සාහ කරන්න.";
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      activeUser = found;
+      syncUserHeader();
+      document.getElementById('login-overlay').classList.add('hidden');
+      e.target.reset();
+    }
+
+    function openRegisterModal() {
+      tempRegPicData = DEFAULT_LOGO;
+      document.getElementById('reg-pic-preview').src = DEFAULT_LOGO;
+      document.getElementById('reg-error').classList.add('hidden');
+      document.getElementById('register-modal').classList.remove('hidden');
+      document.getElementById('register-modal').classList.add('flex');
+    }
+
+    function closeRegisterModal() {
+      document.getElementById('register-modal').classList.add('hidden');
+      document.getElementById('register-modal').classList.remove('flex');
+    }
+
+    function handleProfilePicChange(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        tempRegPicData = ev.target.result || DEFAULT_LOGO;
+        document.getElementById('reg-pic-preview').src = tempRegPicData;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function createUserAccount(e) {
+      e.preventDefault();
+      const fname = document.getElementById('reg-fname').value.trim();
+      const lname = document.getElementById('reg-lname').value.trim();
+      const role = document.getElementById('reg-role').value.trim();
+      const gmail = document.getElementById('reg-gmail').value.trim();
+      const username = document.getElementById('reg-username').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const errEl = document.getElementById('reg-error');
+
+      const exists = users.some(acc => acc.username.toLowerCase() === username.toLowerCase());
+      if (exists) {
+        errEl.textContent = "මේ Username එක දැනටමත් භාවිතයේ පවතී! වෙනත් Username එකක් දෙන්න.";
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const newAcc = {
+        fname,
+        lname,
+        role,
+        gmail,
+        username,
+        password,
+        profilePic: tempRegPicData || DEFAULT_LOGO
+      };
+
+      users.push(newAcc);
+      activeUser = newAcc;
+      syncUserHeader();
+      closeRegisterModal();
+      document.getElementById('login-overlay').classList.add('hidden');
+      e.target.reset();
+    }
+
+    function handleUserPillClick() {
+      if (!activeUser) {
+        document.getElementById('login-overlay').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('menu-user-pic').src = activeUser.profilePic || DEFAULT_LOGO;
+      document.getElementById('menu-user-fullname').textContent = `${activeUser.fname} ${activeUser.lname}`;
+      document.getElementById('menu-user-role').textContent = activeUser.role;
+      document.getElementById('menu-user-gmail').textContent = activeUser.gmail;
+      document.getElementById('user-menu-modal').classList.remove('hidden');
+      document.getElementById('user-menu-modal').classList.add('flex');
+    }
+
+    function closeUserMenuModal() {
+      document.getElementById('user-menu-modal').classList.add('hidden');
+      document.getElementById('user-menu-modal').classList.remove('flex');
+    }
+
+    function logoutUser() {
+      activeUser = null;
+      syncUserHeader();
+      closeUserMenuModal();
+      document.getElementById('login-overlay').classList.remove('hidden');
+    }
 
     function applyAutoVersion() {
       const isMobile = window.innerWidth < 768;
@@ -1216,7 +1489,6 @@
       document.getElementById('new-cost').value = "";
       document.getElementById('new-price').value = "";
       document.getElementById('new-stock').value = "100";
-      document.getElementById('new-image').value = "";
       updateProfitPreview();
       document.getElementById('item-modal').classList.remove('hidden');
       document.getElementById('item-modal').classList.add('flex');
@@ -1232,7 +1504,6 @@
       document.getElementById('new-cost').value = p.costPrice || 0;
       document.getElementById('new-price').value = p.price || 0;
       document.getElementById('new-stock').value = p.stock;
-      document.getElementById('new-image').value = p.image || "";
       updateProfitPreview();
       document.getElementById('item-modal').classList.remove('hidden');
       document.getElementById('item-modal').classList.add('flex');
@@ -1251,12 +1522,11 @@
       const costPrice = parseFloat(document.getElementById('new-cost').value) || 0;
       const price = parseFloat(document.getElementById('new-price').value) || 0;
       const stock = Math.max(0, parseInt(document.getElementById('new-stock').value) || 0);
-      const image = document.getElementById('new-image').value.trim();
 
       if (editId) {
         const idx = products.findIndex(p => p.id == editId);
         if (idx !== -1) {
-          products[idx] = { ...products[idx], code, name, costPrice, price, stock, image };
+          products[idx] = { ...products[idx], code, name, costPrice, price, stock };
         }
       } else {
         products.push({
@@ -1266,7 +1536,7 @@
           costPrice,
           price,
           stock,
-          image
+          image: ""
         });
       }
 
@@ -1275,6 +1545,7 @@
       e.target.reset();
     }
 
+    syncUserHeader();
     applyAutoVersion();
     setViewMode('card');
   </script>

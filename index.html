@@ -6,16 +6,19 @@
   <title>A.W Distributors Smart System - NEW ANURA STORES (pvt)Ltd.</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
       background-color: #eef2f6;
       color: #0f172a;
+      letter-spacing: -0.01em;
     }
     .mono {
       font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
     }
     ::-webkit-scrollbar {
       width: 6px;
@@ -45,7 +48,7 @@
         <img src="Add a subheading.png" alt="AW Distributor Logo" class="h-8 sm:h-10 w-auto object-contain" />
       </div>
       <div class="min-w-0">
-        <h1 class="font-bold text-sm sm:text-lg tracking-wide leading-tight truncate">A.W Distributors Smart System</h1>
+        <h1 class="font-extrabold text-sm sm:text-lg tracking-tight leading-tight truncate">A.W Distributors Smart System</h1>
         <p class="text-[11px] text-slate-400 hidden md:block">Daily Sales, Returns & Management Decision System</p>
         <p class="text-[10px] sm:text-xs text-amber-300 font-semibold truncate">NEW ANURA STORES (pvt)Ltd.</p>
       </div>
@@ -123,10 +126,10 @@
   </div>
 
   <!-- MAIN WORKSPACE -->
-  <div id="workspace-grid" class="flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden pb-16 md:pb-0">
+  <div id="workspace-grid" class="flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden pb-28 md:pb-0 min-h-0">
 
     <!-- LEFT PANEL: ITEM SELECTOR -->
-    <div id="left-items-panel" class="w-full md:w-[50%] flex flex-col bg-slate-100/80 border-b md:border-b-0 md:border-r border-slate-300 md:h-full">
+    <div id="left-items-panel" class="w-full md:w-[50%] flex flex-col bg-slate-100/80 border-b md:border-b-0 md:border-r border-slate-300 md:h-full min-h-0">
       
       <!-- Search Bar & View Switcher -->
       <div class="p-3 sm:p-3.5 bg-white border-b border-slate-200 flex items-center gap-2.5 sm:gap-3 shadow-2xs">
@@ -159,7 +162,7 @@
     </div>
 
     <!-- RIGHT PANEL: CURRENT BILL ENTRY (EXPANDED 50% WORKSPACE) -->
-    <div id="right-bill-panel" class="w-full md:w-[50%] flex flex-col bg-white md:h-full shadow-xl">
+    <div id="right-bill-panel" class="w-full md:w-[50%] flex flex-col bg-white md:h-full shadow-xl min-h-0">
       
       <!-- Bill Header Inputs -->
       <div class="p-3.5 sm:p-4 bg-cyan-50/70 border-b border-cyan-200 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -186,8 +189,8 @@
       </div>
 
       <!-- Bill Items List -->
-      <div id="cart-items-container" class="flex-1 md:overflow-y-auto divide-y divide-slate-200 p-2.5 min-h-[200px]">
-        <div class="h-full flex flex-col items-center justify-center text-slate-400 py-10">
+      <div id="cart-items-container" class="flex-1 md:overflow-y-auto divide-y divide-slate-200 p-2.5 min-h-[180px]">
+        <div class="h-full flex flex-col items-center justify-center text-slate-400 py-8">
           <i class="fa-solid fa-file-circle-plus text-4xl mb-2 text-slate-300"></i>
           <p class="text-sm font-semibold">බිල්පතේ ඇති භාණ්ඩ තෝරන්න</p>
           <p class="text-xs">Select items to enter Sold, Return & Item Discount</p>
@@ -260,22 +263,40 @@
     </div>
   </div>
 
+  <!-- SLIM SMART BOTTOM FOOTER BAR (HALF WIDTH / HEIGHT OF TOP HEADER) -->
+  <footer class="bg-slate-900/95 text-slate-300 px-3.5 sm:px-5 py-1.5 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-1 text-[10px] sm:text-[11px] z-20 shrink-0 mb-11 md:mb-0">
+    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1 text-center sm:text-left">
+      <span class="font-semibold text-slate-200">© 2026 NEW ANURA STORES (pvt)Ltd. All rights reserved.</span>
+      <span class="text-slate-600 hidden sm:inline">|</span>
+      <span class="text-cyan-400 font-semibold">Managed by Miyuru Witharana</span>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-center sm:justify-end gap-x-2.5 gap-y-0.5 text-[9.5px] sm:text-[10px] text-slate-400">
+      <span class="uppercase tracking-wider font-extrabold text-amber-300/90">Contact</span>
+      <span class="mono text-slate-200">+94 41 22 91 221</span>
+      <span class="text-slate-600">•</span>
+      <a href="mailto:anurawitharana47@gmail.com" class="hover:text-cyan-300 transition">anurawitharana47@gmail.com</a>
+      <span class="text-slate-600">•</span>
+      <span class="text-slate-300">Mawarala, Sri Lanka</span>
+    </div>
+  </footer>
+
   <!-- MOBILE QUICK BOTTOM BAR -->
-  <nav id="mobile-bottom-nav" class="fixed bottom-0 left-0 right-0 flex md:hidden bg-slate-900 text-white border-t border-slate-800 px-2 py-1.5 justify-around items-center z-30 shadow-2xl">
-    <button onclick="scrollToSection('left-items-panel')" class="flex flex-col items-center gap-0.5 text-[10px] font-bold text-cyan-400 py-1 px-2">
-      <i class="fa-solid fa-boxes-stacked text-sm"></i>
+  <nav id="mobile-bottom-nav" class="fixed bottom-0 left-0 right-0 flex md:hidden bg-slate-950 text-white border-t border-slate-800 px-2 py-1 justify-around items-center z-30 shadow-2xl">
+    <button onclick="scrollToSection('left-items-panel')" class="flex flex-col items-center gap-0.5 text-[10px] font-bold text-cyan-400 py-0.5 px-2">
+      <i class="fa-solid fa-boxes-stacked text-xs"></i>
       <span>Items</span>
     </button>
-    <button onclick="scrollToSection('right-bill-panel')" class="flex flex-col items-center gap-0.5 text-[10px] font-bold text-emerald-400 py-1 px-2">
-      <i class="fa-solid fa-receipt text-sm"></i>
+    <button onclick="scrollToSection('right-bill-panel')" class="flex flex-col items-center gap-0.5 text-[10px] font-bold text-emerald-400 py-0.5 px-2">
+      <i class="fa-solid fa-receipt text-xs"></i>
       <span>Current Bill</span>
     </button>
-    <button onclick="openNewLoadModal()" class="flex flex-col items-center gap-0.5 text-[10px] font-bold text-amber-400 py-1 px-2">
-      <i class="fa-solid fa-truck-ramp-box text-sm"></i>
+    <button onclick="openNewLoadModal()" class="flex flex-col items-center gap-0.5 text-[10px] font-bold text-amber-400 py-0.5 px-2">
+      <i class="fa-solid fa-truck-ramp-box text-xs"></i>
       <span>New Load</span>
     </button>
-    <button onclick="openAnalyticsModal()" class="flex flex-col items-center gap-0.5 text-[10px] font-bold text-sky-300 py-1 px-2">
-      <i class="fa-solid fa-chart-pie text-sm"></i>
+    <button onclick="openAnalyticsModal()" class="flex flex-col items-center gap-0.5 text-[10px] font-bold text-sky-300 py-0.5 px-2">
+      <i class="fa-solid fa-chart-pie text-xs"></i>
       <span>Insights</span>
     </button>
   </nav>
@@ -878,7 +899,7 @@
 
       if (currentBillItems.length === 0) {
         container.innerHTML = `
-          <div class="h-full flex flex-col items-center justify-center text-slate-400 py-10">
+          <div class="h-full flex flex-col items-center justify-center text-slate-400 py-8">
             <i class="fa-solid fa-file-circle-plus text-4xl mb-2 text-slate-300"></i>
             <p class="text-sm font-semibold">බිල්පතේ ඇති භාණ්ඩ තෝරන්න</p>
             <p class="text-xs">Select items to enter Sold, Return & Item Discount</p>
